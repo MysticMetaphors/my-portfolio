@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useCallback, useRef, useState, type CSSProperties } from "react";
 import { projects } from "@/lib/content";
 import { Arrow } from "./icons";
+import { PRINT_SIZES, ProjectWall } from "./project-wall";
 
 /** Where each print sits in the pocket: x and width in %, y in folder units. */
 const prints = [
@@ -17,11 +18,35 @@ const prints = [
 const layer = [1, 4, 2, 5, 6, 3];
 
 export function ProjectFolder() {
-  const [open, setOpen] = useState(false);
+  // The project the wall opens on, or null while the folder is closed.
+  const [start, setStart] = useState<number | null>(null);
+  const [unzipped, setUnzipped] = useState(false);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const open = (project: number) => {
+    setUnzipped(true);
+    setStart(project);
+  };
+
+  const origin = useCallback((project: number) => {
+    const el = refs.current[project];
+    if (!el) return null;
+    const box = el.getBoundingClientRect();
+    return {
+      x: box.left + box.width / 2,
+      y: box.top + box.height / 2,
+      width: el.offsetWidth,
+      rotate: prints[project].r,
+    };
+  }, []);
 
   return (
     <div className="folder-box">
-      <div className="folder" data-open={open}>
+      <div
+        className="folder"
+        data-open={unzipped}
+        data-empty={start !== null}
+      >
         <div className="folder-back" aria-hidden>
           <svg viewBox="0 0 454 66" preserveAspectRatio="none">
             <path d="M0 66V50Q0 0 50 0H330C392 0 392 66 454 66Z" />
@@ -31,10 +56,14 @@ export function ProjectFolder() {
         {projects.map((p, i) => {
           const s = prints[i];
           return (
-            <a
+            <button
               key={p.name}
-              href={p.href}
-              aria-label={p.name}
+              ref={(el) => {
+                refs.current[i] = el;
+              }}
+              type="button"
+              aria-label={`Open the folder at ${p.name}`}
+              onClick={() => open(i)}
               className="folder-print"
               style={
                 {
@@ -47,13 +76,13 @@ export function ProjectFolder() {
               }
             >
               <Image
-                src={p.image}
+                src={p.cover ?? p.image}
                 alt=""
                 fill
-                sizes="(max-width: 700px) 60vw, 640px"
+                sizes={PRINT_SIZES}
                 style={{ objectFit: "cover", objectPosition: s.pos }}
               />
-            </a>
+            </button>
           );
         })}
 
@@ -73,23 +102,26 @@ export function ProjectFolder() {
               <h3>{projects.length} projects</h3>
               <ul>
                 {projects.map((p) => (
-                  <li key={p.name}>
-                    <a href={p.href}>{p.shortName ?? p.name}</a>
-                  </li>
+                  <li key={p.name}>{p.shortName ?? p.name}</li>
                 ))}
               </ul>
             </div>
-            <button
-              type="button"
-              aria-pressed={open}
-              onClick={() => setOpen(!open)}
-            >
-              {open ? "Close folder" : "Open folder"}
-              <Arrow className="size-[22px] transition-transform duration-500 in-data-[open=true]:-rotate-90" />
+            <button type="button" aria-haspopup="dialog" onClick={() => open(1)}>
+              Open folder
+              <Arrow className="size-[22px]" />
             </button>
           </div>
         </div>
       </div>
+
+      {start !== null && (
+        <ProjectWall
+          start={start}
+          origin={origin}
+          onClosing={() => setUnzipped(false)}
+          onClosed={() => setStart(null)}
+        />
+      )}
     </div>
   );
 }
