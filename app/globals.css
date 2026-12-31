@@ -109,11 +109,25 @@
   }
 
   .project-cards {
-    display: grid;
-    gap: 32px;
-    margin: 56px 20px 0;
+    margin-top: 56px;
     @media (width >= 700px) {
       display: none;
+    }
+    ul {
+      display: flex;
+      gap: 14px;
+      padding: 2px 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 20px;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+    li {
+      /* Leaves the next card peeking in, so the row reads as swipeable. */
+      flex: 0 0 84%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
     }
     a {
       display: grid;
@@ -123,6 +137,25 @@
       &:active .project-card-image {
         scale: 0.985;
       }
+    }
+  }
+  .project-dots {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 26px;
+    i {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #c3c4c9;
+      transition:
+        width 0.3s,
+        background 0.3s;
+    }
+    i[data-current="true"] {
+      width: 22px;
+      background: var(--color-ink);
     }
   }
   .project-card-image {

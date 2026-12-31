@@ -12,7 +12,7 @@ npm run dev
 - `lib/content.ts`: all copy, links, services and projects
 - `lib/stack.ts`: technology logos
 - `app/globals.css`: colours (`--color-accent` is the accent) and the folder styles
-- `components/featured-projects.tsx`: the opening strip, using [feral-blinds](https://feralui.dev/blinds), and the plain cards that replace it on phones
+- `components/featured-projects.tsx`: the opening strip, using [feral-blinds](https://feralui.dev/blinds), and the swipeable cards that replace it on phones
 - `components/project-folder.tsx`: the zipper folder
 - `components/project-wall.tsx` and `lib/wall-engine.ts`: the full-screen project wall
 - `public/projects/`: project images. Replace a file with the same name to update it.
