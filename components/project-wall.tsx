@@ -9,7 +9,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { projects } from "@/lib/content";
+import { projectPath, projects } from "@/lib/content";
 import { measure, projectAt, WallEngine, type Origin } from "@/lib/wall-engine";
 import { Arrow } from "./icons";
 
@@ -224,7 +224,7 @@ export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
                   <h3>{project.name}</h3>
                   <p>{project.tags}</p>
                   <p>{project.summary}</p>
-                  <a href={project.href} data-no-drag className="cta">
+                  <a href={projectPath(project)} data-no-drag className="cta">
                     View project <Arrow />
                   </a>
                 </div>

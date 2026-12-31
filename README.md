@@ -10,12 +10,13 @@ npm run dev
 ## Where things are
 
 - `lib/content.ts`: all copy, links, services and projects
+- `lib/case-studies.ts`: the text and images on each project page (`app/projects/[slug]`)
 - `lib/stack.ts`: technology logos
 - `app/globals.css`: colours (`--color-accent` is the accent) and the folder styles
 - `components/featured-projects.tsx`: the opening strip, using [feral-blinds](https://feralui.dev/blinds), and the swipeable cards that replace it on phones
 - `components/project-folder.tsx`: the zipper folder
 - `components/project-wall.tsx` and `lib/wall-engine.ts`: the full-screen project wall
-- `public/projects/`: project images. Replace a file with the same name to update it.
+- `public/projects/`: project images, with the project pages' extra images in `pages/`. Replace a file with the same name to update it.
 
 ## Contact form
 

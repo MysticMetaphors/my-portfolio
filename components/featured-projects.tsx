@@ -11,7 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { projects } from "@/lib/content";
+import { projectPath, projects } from "@/lib/content";
 
 const items = projects.map((p) => ({
   title: p.name,
@@ -168,7 +168,7 @@ function Cards() {
       >
         {projects.map((p) => (
           <li key={p.name}>
-            <a href={p.href}>
+            <a href={projectPath(p)}>
               <Image
                 src={p.portrait ?? p.image}
                 alt=""
@@ -208,7 +208,7 @@ function Strip() {
         textSize={1.4}
         showIndex={false}
         tuning={{ k: 90, c: 17, lean: 0.55, squeeze: 1 }}
-        onActivate={(i) => window.location.assign(projects[i].href)}
+        onActivate={(i) => window.location.assign(projectPath(projects[i]))}
       />
     </div>
   );

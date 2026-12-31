@@ -15,11 +15,11 @@ export const site = {
 };
 
 export const nav = [
-  { label: "Services", href: "#services" },
-  { label: "Projects", href: "#projects" },
+  { label: "Services", href: "/#services" },
+  { label: "Projects", href: "/#projects" },
   // The About page still lives on the Framer site until it is rebuilt here.
   { label: "About", href: "https://von-bryan.framer.website/about-me" },
-  { label: "Contact", href: "#contact" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export const services = [
@@ -49,23 +49,22 @@ export const services = [
   },
 ];
 
-// Case studies still live on the Framer site. Swap `href` as pages move here.
-const caseStudy = (slug: string) =>
-  `https://von-bryan.framer.website/project/${slug}`;
-
 export type Project = {
   name: string;
   shortName?: string;
   tags: string;
   summary: string;
   image: string;
+  /** Width and height of `image`. */
+  size: [number, number];
   /** Tighter crop, used wherever the project appears as a card. */
   cover?: string;
   /** Upright version for the tall phone cards, if `image` can't be cropped. */
   portrait?: string;
   /** Which part of `image` the tall phone cards show, from left to right. */
   focus?: string;
-  href: string;
+  /** The page is /projects/<slug>, written in case-studies.ts. */
+  slug: string;
 };
 
 export const projects: Project[] = [
@@ -75,8 +74,9 @@ export const projects: Project[] = [
     summary:
       "A writing platform for Filipino writer Levi, connecting his 150k+ followers through stories, ideas, and community interaction.",
     image: "/projects/the-draft.webp",
+    size: [2400, 1510],
     focus: "68%",
-    href: caseStudy("the-draft"),
+    slug: "the-draft",
   },
   {
     name: "Polysphere",
@@ -84,9 +84,10 @@ export const projects: Project[] = [
     summary:
       "An AI-powered platform for managing multiple brands’ communications and social media in one place.",
     image: "/projects/polysphere.webp",
+    size: [1898, 874],
     cover: "/projects/polysphere-cover.webp",
     portrait: "/projects/polysphere-portrait.webp",
-    href: caseStudy("polysphere"),
+    slug: "polysphere",
   },
   {
     name: "TravaGo",
@@ -94,8 +95,9 @@ export const projects: Project[] = [
     summary:
       "A fictional travel agency concept focused on generating leads through better website design and structure.",
     image: "/projects/travago.webp",
+    size: [2400, 1510],
     focus: "32%",
-    href: caseStudy("travago"),
+    slug: "travago",
   },
   {
     name: "Quantumn",
@@ -103,8 +105,9 @@ export const projects: Project[] = [
     summary:
       "A fictional tech company focused on smart digital solutions and modern web experiences.",
     image: "/projects/quantumn.webp",
+    size: [2400, 1510],
     focus: "25%",
-    href: caseStudy("quantumn"),
+    slug: "quantumn",
   },
   {
     name: "E-commerce Website Design",
@@ -113,8 +116,9 @@ export const projects: Project[] = [
     summary:
       "A redesign of a client’s current website, built to convert and to put UI/UX first.",
     image: "/projects/e-commerce.webp",
+    size: [2400, 1510],
     focus: "41%",
-    href: caseStudy("e-commerce-website-design"),
+    slug: "e-commerce-website-design",
   },
   {
     name: "Aurora (IEMS)",
@@ -123,10 +127,13 @@ export const projects: Project[] = [
     summary:
       "An offline-first mobile app that helps independent educators manage their daily tasks in one place.",
     image: "/projects/aurora.webp",
+    size: [2400, 1374],
     focus: "26%",
-    href: caseStudy("aurora-iems"),
+    slug: "aurora-iems",
   },
 ];
+
+export const projectPath = (project: Project) => `/projects/${project.slug}`;
 
 export const testimonial = {
   quote:

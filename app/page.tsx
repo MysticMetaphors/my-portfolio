@@ -1,10 +1,11 @@
 import Image from "next/image";
 import { ContactForm } from "@/components/contact-form";
 import { FeaturedProjects } from "@/components/featured-projects";
+import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Arrow } from "@/components/icons";
 import { ProjectFolder } from "@/components/project-folder";
-import { nav, services, site, testimonial } from "@/lib/content";
+import { services, site, testimonial } from "@/lib/content";
 import { stack } from "@/lib/stack";
 
 export default function Home() {
@@ -110,35 +111,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="mt-24 border-t border-line sm:mt-37">
-        <div className="wrap flex flex-wrap justify-between gap-10 py-12 text-muted">
-          <div>
-            <a href="#top" className="flex items-center gap-3 text-lg font-semibold text-ink">
-              <Image src="/von-bryan.webp" alt="" width={46} height={46} className="rounded-full" />
-              {site.name}
-            </a>
-            <ul className="mt-3.5 flex flex-wrap gap-x-6.5 gap-y-2">
-              {nav.map((item) => (
-                <li key={item.label}>
-                  <a className="link" href={item.href}>{item.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="sm:text-right">
-            <a className="link text-ink" href={`mailto:${site.email}`}>{site.email}</a>
-            <br />
-            <a className="link" href={site.phone.href}>{site.phone.label}</a>
-            <ul className="mt-3.5 flex flex-wrap gap-x-6.5 gap-y-2 sm:justify-end">
-              {site.socials.map((s) => (
-                <li key={s.label}>
-                  <a className="link" href={s.href}>{s.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
