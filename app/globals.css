@@ -116,27 +116,42 @@
     ul {
       display: flex;
       gap: 14px;
-      padding: 2px 20px;
+      padding: 6px 20px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-padding-inline: 20px;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
+      cursor: grab;
+      user-select: none;
+      &:is([data-grabbing], [data-settling]) {
+        scroll-snap-type: none;
+      }
+      &[data-grabbing] {
+        cursor: grabbing;
+      }
     }
     li {
       /* Leaves the next card peeking in, so the row reads as swipeable. */
-      flex: 0 0 84%;
+      flex: 0 0 min(86%, 360px);
       scroll-snap-align: start;
       scroll-snap-stop: always;
     }
     a {
-      display: grid;
-      grid-template-columns: 1fr 20px;
-      align-items: center;
-      gap: 14px 16px;
-      &:active .project-card-image {
-        scale: 0.985;
+      position: relative;
+      display: block;
+      aspect-ratio: 5 / 7;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #e9eaed;
+      cursor: inherit;
+      &:focus-visible {
+        outline-offset: 2px;
       }
+    }
+    img {
+      object-fit: cover;
+      pointer-events: none;
     }
   }
   .project-dots {
@@ -158,29 +173,21 @@
       background: var(--color-ink);
     }
   }
-  .project-card-image {
-    position: relative;
-    grid-column: 1 / -1;
-    aspect-ratio: 3 / 2;
-    overflow: hidden;
-    border-radius: 16px;
-    background: #e9eaed;
-    box-shadow: 0 0 0 1px #14120f14;
-    transition: scale 0.2s;
-    img {
-      object-fit: cover;
-    }
-  }
   .project-card-text {
+    position: absolute;
+    inset: auto 0 0;
     display: grid;
+    padding: 100px 24px 24px;
     line-height: 1.35;
+    color: #fff;
+    background: linear-gradient(#0c0d0f00, #0c0d0fc7 62%, #0c0d0fe6);
     b {
-      font-size: 21px;
-      font-weight: 500;
-      letter-spacing: -0.022em;
+      font-size: 23px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
     }
     span {
-      color: var(--color-muted);
+      color: #ffffffd1;
     }
   }
 
