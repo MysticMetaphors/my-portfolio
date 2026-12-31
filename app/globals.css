@@ -291,6 +291,68 @@
     }
   }
 
+  .about-hero {
+    display: grid;
+    align-items: center;
+    gap: 48px;
+    @media (width >= 900px) {
+      grid-template-columns: 1fr minmax(0, 440px);
+      gap: 72px;
+    }
+  }
+  .about-project {
+    display: block;
+    .case-shot {
+      position: relative;
+      aspect-ratio: 16 / 10;
+    }
+    img {
+      object-fit: cover;
+      transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    &:hover img {
+      scale: 1.03;
+    }
+  }
+  .about-step {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    align-items: baseline;
+    gap: 8px 16px;
+    padding-block: 26px;
+    p {
+      grid-column: 2;
+    }
+    @media (width >= 900px) {
+      grid-template-columns: 56px 1fr 616px;
+      p {
+        grid-column: auto;
+      }
+    }
+  }
+  .about-stack {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+    gap: 32px 28px;
+    line-height: 1.35;
+    @media (width < 700px) {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 16px;
+      font-size: 15px;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    svg {
+      flex: none;
+      width: 30px;
+      height: 30px;
+      fill: #66686e;
+    }
+  }
+
   .stack {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
