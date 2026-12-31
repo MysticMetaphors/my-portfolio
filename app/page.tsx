@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { ContactForm } from "@/components/contact-form";
+import { FeaturedProjects } from "@/components/featured-projects";
 import { Header } from "@/components/header";
 import { Arrow } from "@/components/icons";
-import { ProjectBlinds } from "@/components/project-blinds";
 import { ProjectFolder } from "@/components/project-folder";
 import { nav, services, site, testimonial } from "@/lib/content";
 import { stack } from "@/lib/stack";
@@ -26,7 +26,7 @@ export default function Home() {
           </a>
         </section>
 
-        <ProjectBlinds />
+        <FeaturedProjects />
 
         <ul aria-label="Technologies I use" className="wrap stack">
           {stack.map((tech) => (
