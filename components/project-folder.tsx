@@ -6,16 +6,21 @@ import { projects } from "@/lib/content";
 import { Arrow } from "./icons";
 import { PRINT_SIZES, ProjectWall } from "./project-wall";
 
-/** Where each print sits in the pocket: x and width in %, y in folder units. */
+/**
+ * Where each print sits in the pocket: x and width in %, y in folder units.
+ * `lift` slides the image up by that %, so the device shows above the zip. The
+ * gap it leaves is inside the pocket.
+ */
 const prints = [
-  { x: 5, y: 178, w: 29, r: -5, pos: "22% 0" },
-  { x: 49.7, y: 140, w: 29.8, r: 4, pos: "50% 0" },
-  { x: 19.2, y: 152, w: 29, r: 3, pos: "50% 0" },
-  { x: 66.2, y: 108, w: 28.1, r: -2.5, pos: "0 0" },
-  { x: 74.9, y: 166, w: 22.4, r: 5, pos: "50% 0" },
-  { x: 34.8, y: 112, w: 28.1, r: -3, pos: "100% 0" },
+  { x: 3, y: 178, w: 28, r: -5, lift: 14 },
+  { x: 43.5, y: 146, w: 28, r: 4, lift: 19 },
+  { x: 14.5, y: 118, w: 28, r: 3, lift: 18 },
+  { x: 56, y: 104, w: 28, r: -2.5, lift: 10 },
+  { x: 71, y: 166, w: 25, r: 5, lift: 21 },
+  { x: 29.5, y: 158, w: 27, r: -3, lift: 17 },
+  { x: 68, y: 96, w: 24, r: 3, lift: 3 },
 ];
-const layer = [1, 4, 2, 5, 6, 3];
+const layer = [2, 5, 1, 4, 7, 3, 6];
 
 export function ProjectFolder() {
   // The project the wall opens on, or null while the folder is closed.
@@ -76,11 +81,11 @@ export function ProjectFolder() {
               }
             >
               <Image
-                src={p.cover ?? p.image}
+                src={p.image}
                 alt=""
                 fill
                 sizes={PRINT_SIZES}
-                style={{ objectFit: "cover", objectPosition: s.pos }}
+                style={{ objectFit: "cover", top: `-${s.lift}%` }}
               />
             </button>
           );

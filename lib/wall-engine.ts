@@ -4,6 +4,8 @@
  * stops when everything has settled.
  */
 
+import { projects } from "./content";
+
 export type Origin = { x: number; y: number; width: number; rotate: number };
 
 type Tile = {
@@ -23,6 +25,7 @@ type Options = {
 };
 
 export const GAP = 8;
+const COUNT = projects.length;
 const FLY = 720;
 const STAGGER = 260;
 
@@ -31,14 +34,24 @@ export function measure(vw: number, vh: number) {
   // Multiples of 24 keep the 8px dots whole at a 3:2 ratio.
   const width = Math.max(216, Math.round((vw * (vw < 700 ? 0.62 : 0.27)) / 24) * 24);
   const height = (width / 3) * 2;
-  // The project pattern repeats every 6 columns and 3 rows.
-  const cols = Math.ceil((Math.ceil(vw / (width + GAP)) + 2) / 6) * 6;
-  const rows = Math.ceil((Math.ceil(vh / (height + GAP)) + 2) / 3) * 3;
+  // Whole repeats of the project pattern, so it carries on across the wrap.
+  const cols = Math.ceil((Math.ceil(vw / (width + GAP)) + 2) / COUNT) * COUNT;
+  let rows = Math.ceil(vh / (height + GAP)) + 2;
+  while (!wraps(rows)) rows++;
   return { width, height, cols, rows };
 }
 
-/** Which project a cell shows. No tile ever sits next to its twin. */
-export const projectAt = (col: number, row: number) => (col + row * 2) % 6;
+/**
+ * Which project a cell shows. No tile ever sits next to its twin, as long as
+ * there are at least 6 projects.
+ */
+export const projectAt = (col: number, row: number) => (col + row * 2) % COUNT;
+
+/** Whether twins stay two rows apart where the last row meets the first. */
+const wraps = (rows: number) => {
+  const shift = projectAt(0, rows - 1);
+  return shift > 1 && shift < COUNT - 1 && projectAt(0, rows - 2) !== 0;
+};
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
@@ -85,7 +98,7 @@ export class WallEngine {
     );
 
     // Centre the project that was clicked, one row down so the grid fills up.
-    this.cam = this.centreOf(mod(startProject - 2, 6), 1);
+    this.cam = this.centreOf(mod(startProject - 2, COUNT), 1);
 
     const on = { signal: this.abort.signal };
     root.addEventListener("pointerdown", this.onDown, on);

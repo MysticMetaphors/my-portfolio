@@ -50,20 +50,18 @@ export const services = [
   },
 ];
 
+/** Every project `image` is this size. */
+export const PROJECT_IMAGE = { width: 2400, height: 1600 };
+
 export type Project = {
   name: string;
   shortName?: string;
   tags: string;
   summary: string;
+  /** 3:2, `PROJECT_IMAGE` pixels. */
   image: string;
-  /** Width and height of `image`. */
-  size: [number, number];
-  /** Tighter crop, used wherever the project appears as a card. */
-  cover?: string;
-  /** Upright version for the tall phone cards, if `image` can't be cropped. */
-  portrait?: string;
-  /** Which part of `image` the tall phone cards show, from left to right. */
-  focus?: string;
+  /** 3:4, for the tall phone cards. */
+  portrait: string;
   /** The page is /projects/<slug>, written in case-studies.ts. */
   slug: string;
 };
@@ -74,9 +72,8 @@ export const projects: Project[] = [
     tags: "Community, NextJS, Supabase",
     summary:
       "A writing platform for Filipino writer Levi, connecting his 150k+ followers through stories, ideas, and community interaction.",
-    image: "/projects/the-draft.webp",
-    size: [2400, 1510],
-    focus: "68%",
+    image: "/projects/the-draft-wide.webp",
+    portrait: "/projects/the-draft-tall.webp",
     slug: "the-draft",
   },
   {
@@ -84,20 +81,26 @@ export const projects: Project[] = [
     tags: "AI Agent, CRM, SaaS",
     summary:
       "An AI-powered platform for managing multiple brands’ communications and social media in one place.",
-    image: "/projects/polysphere.webp",
-    size: [1898, 874],
-    cover: "/projects/polysphere-cover.webp",
-    portrait: "/projects/polysphere-portrait.webp",
+    image: "/projects/polysphere-wide.webp",
+    portrait: "/projects/polysphere-tall.webp",
     slug: "polysphere",
+  },
+  {
+    name: "Optiq",
+    tags: "SEO, SaaS, NextJS",
+    summary:
+      "A tool that checks how well search engines and AI assistants can read a website, and shows what to fix first.",
+    image: "/projects/optiq-wide.webp",
+    portrait: "/projects/optiq-tall.webp",
+    slug: "optiq",
   },
   {
     name: "TravaGo",
     tags: "Figma, Funnel, CRO",
     summary:
       "A fictional travel agency concept focused on generating leads through better website design and structure.",
-    image: "/projects/travago.webp",
-    size: [2400, 1510],
-    focus: "32%",
+    image: "/projects/travago-wide.webp",
+    portrait: "/projects/travago-tall.webp",
     slug: "travago",
   },
   {
@@ -105,9 +108,8 @@ export const projects: Project[] = [
     tags: "Figma, Funnel, Website Design",
     summary:
       "A fictional tech company focused on smart digital solutions and modern web experiences.",
-    image: "/projects/quantumn.webp",
-    size: [2400, 1510],
-    focus: "25%",
+    image: "/projects/quantumn-wide.webp",
+    portrait: "/projects/quantumn-tall.webp",
     slug: "quantumn",
   },
   {
@@ -116,9 +118,8 @@ export const projects: Project[] = [
     tags: "Figma, CRO, UI/UX Design",
     summary:
       "A redesign of a client’s current website, built to convert and to put UI/UX first.",
-    image: "/projects/e-commerce.webp",
-    size: [2400, 1510],
-    focus: "41%",
+    image: "/projects/e-commerce-wide.webp",
+    portrait: "/projects/e-commerce-tall.webp",
     slug: "e-commerce-website-design",
   },
   {
@@ -127,9 +128,8 @@ export const projects: Project[] = [
     tags: "React Native, Expo, SQL",
     summary:
       "An offline-first mobile app that helps independent educators manage their daily tasks in one place.",
-    image: "/projects/aurora.webp",
-    size: [2400, 1374],
-    focus: "26%",
+    image: "/projects/aurora-wide.webp",
+    portrait: "/projects/aurora-tall.webp",
     slug: "aurora-iems",
   },
 ];

@@ -86,7 +86,7 @@ export default function AboutPage() {
                 <a href={projectPath(project)} className="about-project">
                   <span className="case-shot">
                     <Image
-                      src={project.cover ?? project.image}
+                      src={project.image}
                       alt=""
                       fill
                       sizes="(max-width: 640px) 100vw, 590px"
