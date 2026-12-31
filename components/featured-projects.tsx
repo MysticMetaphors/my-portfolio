@@ -7,6 +7,7 @@ import {
   type DragEvent,
   type MouseEvent,
   type PointerEvent,
+  useEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -205,12 +206,39 @@ function Cards() {
   );
 }
 
+const slatsIn = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll<HTMLElement>(".bld-slat"));
+
 function Strip() {
+  const root = useRef<HTMLDivElement>(null);
+  const last = useRef(0);
+
+  // Blinds closes every slat once the pointer leaves, unless one has focus.
+  // Telling it the last slat has focus keeps that one open, and nothing else
+  // moves by itself. The page's real focus isn't touched.
+  const keepOpen = () => {
+    if (root.current)
+      slatsIn(root.current)[last.current]?.dispatchEvent(
+        new FocusEvent("focusin", { bubbles: true }),
+      );
+  };
+  useEffect(keepOpen, []);
+
   return (
-    <div className="blinds">
+    <div
+      ref={root}
+      className="blinds"
+      onPointerLeave={(e) => {
+        const open = slatsIn(e.currentTarget).findIndex(
+          (slat) => slat.getAttribute("aria-expanded") === "true",
+        );
+        if (open >= 0) last.current = open;
+        keepOpen();
+      }}
+      onBlur={keepOpen}
+    >
       <Blinds
         items={items}
-        autoPlay={4200}
         expandRatio={6}
         labelStyle="steady"
         labelPosition="bottom"
