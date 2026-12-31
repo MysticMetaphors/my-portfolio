@@ -10,7 +10,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { projectPath, projects } from "@/lib/content";
+import { cursorFor, projectPath, projects } from "@/lib/content";
 import { measure, projectAt, WallEngine, type Origin } from "@/lib/wall-engine";
 import { FolderFront } from "./folder-front";
 import { Arrow } from "./icons";
@@ -100,6 +100,7 @@ const WallTile = memo(function WallTile({
         type="button"
         aria-label={project.name}
         aria-expanded={open}
+        data-cursor={open ? "Close" : "Drag"}
         aria-hidden={isPrimary(index) || open ? undefined : true}
         tabIndex={tabbable ? 0 : -1}
         onClick={() => onZoom(open ? -1 : index)}
@@ -126,7 +127,12 @@ const WallTile = memo(function WallTile({
           <h3>{project.name}</h3>
           <p>{project.tags}</p>
           <p>{project.summary}</p>
-          <a href={projectPath(project)} data-no-drag className="cta">
+          <a
+            href={projectPath(project)}
+            data-no-drag
+            data-cursor={cursorFor(project)}
+            className="cta"
+          >
             View project <Arrow />
           </a>
         </div>
@@ -135,6 +141,7 @@ const WallTile = memo(function WallTile({
         <button
           type="button"
           data-no-drag
+          data-cursor="Close"
           aria-label={`Close ${project.name}`}
           onClick={() => onZoom(-1)}
           className="wall-close wall-close-tile"
@@ -291,6 +298,7 @@ export function ProjectWall({
     <dialog
       ref={dialog}
       aria-label="All projects"
+      data-cursor="Drag"
       className="wall"
       data-zoomed={zoomed}
       onCancel={(e) => {
@@ -346,6 +354,7 @@ export function ProjectWall({
       <button
         type="button"
         data-no-drag
+        data-cursor="Close"
         aria-label="Close all projects"
         onClick={close}
         className="wall-close"
