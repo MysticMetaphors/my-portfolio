@@ -229,6 +229,27 @@ export class WallEngine {
     };
   }
 
+  /**
+   * Moves a cell out of the way of the tiles that are growing over it. Those
+   * beside a growing tile and one row down go right, those under it go down.
+   * They move as fast as it grows, so the grid stays closed and never overlaps.
+   */
+  private pushed(
+    cell: { x: number; y: number },
+    growing: { x: number; y: number; z: number }[],
+  ) {
+    const sx = this.size.width + GAP;
+    const sy = this.size.height + GAP;
+    let { x, y } = cell;
+    for (const from of growing) {
+      const cols = Math.round((cell.x - from.x) / sx);
+      const rows = Math.round((cell.y - from.y) / sy);
+      if (cols > 0 && (rows === 0 || rows === 1)) x += from.z * sx;
+      else if (cols === 0 && rows > 0) y += from.z * sy;
+    }
+    return { x, y };
+  }
+
   private onDown = (e: PointerEvent) => {
     this.suppressClick = false;
     if (this.phase === "out" || e.button !== 0 || this.drag) return;
@@ -298,7 +319,7 @@ export class WallEngine {
   private tick = (now: number) => {
     this.frame = 0;
     const dt = clamp((now - this.last) / 16.667, 0.2, 3);
-    this.elapsed += Math.min(now - this.last, 34);
+    this.elapsed += Math.min(now - this.last, 50);
     this.last = now;
     let busy = false;
 
@@ -366,8 +387,16 @@ export class WallEngine {
           } else busy = true;
         }
       }
+    });
 
-      const cell = this.cellPosition(tile);
+    const growing = this.size.tall
+      ? []
+      : this.tiles
+          .filter((tile) => tile.zoom)
+          .map((tile) => ({ z: tile.zoom, ...this.cellPosition(tile) }));
+
+    this.tiles.forEach((tile) => {
+      const cell = this.pushed(this.cellPosition(tile), growing);
       const z = tile.zoom;
       const x = cell.x + block.dx * z;
       const y = cell.y + block.dy * z;
