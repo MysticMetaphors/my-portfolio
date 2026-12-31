@@ -1,69 +1,144 @@
 import Image from "next/image";
+import { ContactForm } from "@/components/contact-form";
+import { Header } from "@/components/header";
+import { Arrow } from "@/components/icons";
+import { ProjectBlinds } from "@/components/project-blinds";
+import { ProjectFolder } from "@/components/project-folder";
+import { nav, services, site, testimonial } from "@/lib/content";
+import { stack } from "@/lib/stack";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div id="top">
+      <Header />
+      <main>
+        <section className="wrap pt-20 sm:pt-28">
+          <h1 className="display text-[clamp(40px,6.4vw,62px)] leading-[1.09] tracking-[-0.034em]">
+            I <span className="text-accent">design &amp; build systems</span>
+            <br className="max-sm:hidden" /> that automate businesses.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-6 max-w-[650px] text-lg leading-[1.45] text-muted sm:text-[21px]">
+            Hi, I’m Bryan, a developer and designer based in the Philippines who
+            loves turning ideas into clean, functional digital experiences.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
+          <a href={site.booking} className="cta mt-6 text-[21px]">
+            Book a meeting <Arrow className="size-[19px]" />
           </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        </section>
+
+        <ProjectBlinds />
+
+        <ul aria-label="Technologies I use" className="wrap stack">
+          {stack.map((tech) => (
+            <li key={tech.name} title={tech.name}>
+              <svg viewBox="0 0 24 24" role="img" aria-label={tech.name}>
+                <path d={tech.path} />
+              </svg>
+            </li>
+          ))}
+        </ul>
+
+        <section id="services" className="wrap section">
+          <p className="label">Services</p>
+          <h2>
+            From first click
+            <br />
+            to finished system.
+          </h2>
+          <ul className="mt-13 border-t border-line">
+            {services.map((service) => (
+              <li key={service.name} className="border-b border-line">
+                <a href="#contact" className="service">
+                  <h3 className="display text-[26px] leading-[1.2] sm:text-[30px]">
+                    {service.name}
+                  </h3>
+                  <p className="max-w-[530px] text-muted">{service.text}</p>
+                  <Arrow />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="projects" className="wrap section">
+          <p className="label">Projects</p>
+          <h2>Things I’ve made.</h2>
+          <ProjectFolder />
+        </section>
+
+        <section className="wrap section split">
+          <div>
+            <p className="label">Testimonial</p>
+            <h2>
+              See what
+              <br />
+              they say.
+            </h2>
+          </div>
+          <figure>
+            <blockquote className="display text-[21px] leading-[1.46] sm:text-[25px]">
+              {testimonial.quote}
+            </blockquote>
+            <figcaption className="mt-8 flex items-center gap-3.5 leading-[1.35]">
+              <Image src={testimonial.image} alt="" width={52} height={52} className="rounded-full" />
+              <span>
+                <b className="font-semibold">{testimonial.name}</b>
+                <br />
+                <span className="text-muted">{testimonial.role}</span>
+              </span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <section id="contact" className="wrap section split">
+          <div>
+            <p className="label">Contact</p>
+            <h2>
+              Have a project
+              <br />
+              in mind?
+            </h2>
+            <p className="mt-5 mb-7 max-w-[430px] text-lg text-muted">
+              I’d love to hear about it and explore how we can turn your ideas
+              into a functional and engaging digital experience.
+            </p>
+            <a href={site.booking} className="inline-block rounded-full bg-ink px-6.5 py-3.5 font-medium text-white transition-colors hover:bg-[#33353a]">
+              Book a meeting
+            </a>
+          </div>
+          <ContactForm />
+        </section>
       </main>
+
+      <footer className="mt-24 border-t border-line sm:mt-37">
+        <div className="wrap flex flex-wrap justify-between gap-10 py-12 text-muted">
+          <div>
+            <a href="#top" className="flex items-center gap-3 text-lg font-semibold text-ink">
+              <Image src="/von-bryan.webp" alt="" width={46} height={46} className="rounded-full" />
+              {site.name}
+            </a>
+            <ul className="mt-3.5 flex flex-wrap gap-x-6.5 gap-y-2">
+              {nav.map((item) => (
+                <li key={item.label}>
+                  <a className="link" href={item.href}>{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="sm:text-right">
+            <a className="link text-ink" href={`mailto:${site.email}`}>{site.email}</a>
+            <br />
+            <a className="link" href={site.phone.href}>{site.phone.label}</a>
+            <ul className="mt-3.5 flex flex-wrap gap-x-6.5 gap-y-2 sm:justify-end">
+              {site.socials.map((s) => (
+                <li key={s.label}>
+                  <a className="link" href={s.href}>{s.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
