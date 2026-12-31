@@ -57,8 +57,9 @@ export type Project = {
   name: string;
   shortName?: string;
   tags: string;
+  summary: string;
   image: string;
-  /** Alternate crop for the wide blinds at the top of the page. */
+  /** Tighter crop, used wherever the project appears as a card. */
   cover?: string;
   href: string;
 };
@@ -67,12 +68,16 @@ export const projects: Project[] = [
   {
     name: "The Draft",
     tags: "Community, NextJS, Supabase",
+    summary:
+      "A writing platform for Filipino writer Levi, connecting his 150k+ followers through stories, ideas, and community interaction.",
     image: "/projects/the-draft.webp",
     href: caseStudy("the-draft"),
   },
   {
     name: "Polysphere",
     tags: "AI Agent, CRM, SaaS",
+    summary:
+      "An AI-powered platform for managing multiple brands’ communications and social media in one place.",
     image: "/projects/polysphere.webp",
     cover: "/projects/polysphere-cover.webp",
     href: caseStudy("polysphere"),
@@ -80,12 +85,16 @@ export const projects: Project[] = [
   {
     name: "TravaGo",
     tags: "Figma, Funnel, CRO",
+    summary:
+      "A fictional travel agency concept focused on generating leads through better website design and structure.",
     image: "/projects/travago.webp",
     href: caseStudy("travago"),
   },
   {
     name: "Quantumn",
     tags: "Figma, Funnel, Website Design",
+    summary:
+      "A fictional tech company focused on smart digital solutions and modern web experiences.",
     image: "/projects/quantumn.webp",
     href: caseStudy("quantumn"),
   },
@@ -93,6 +102,8 @@ export const projects: Project[] = [
     name: "E-commerce Website Design",
     shortName: "E-commerce",
     tags: "Figma, CRO, UI/UX Design",
+    summary:
+      "A redesign of a client’s current website, built to convert and to put UI/UX first.",
     image: "/projects/e-commerce.webp",
     href: caseStudy("e-commerce-website-design"),
   },
@@ -100,6 +111,8 @@ export const projects: Project[] = [
     name: "Aurora (IEMS)",
     shortName: "Aurora",
     tags: "React Native, Expo, SQL",
+    summary:
+      "An offline-first mobile app that helps independent educators manage their daily tasks in one place.",
     image: "/projects/aurora.webp",
     href: caseStudy("aurora-iems"),
   },

@@ -14,6 +14,7 @@ npm run dev
 - `app/globals.css`: colours (`--color-accent` is the accent) and the folder styles
 - `components/project-blinds.tsx`: the opening strip, using [feral-blinds](https://feralui.dev/blinds)
 - `components/project-folder.tsx`: the zipper folder
+- `components/project-wall.tsx` and `lib/wall-engine.ts`: the full-screen project wall
 - `public/projects/`: project images. Replace a file with the same name to update it.
 
 ## Contact form

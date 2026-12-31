@@ -204,15 +204,10 @@
   }
   .folder {
     --u: clamp(0.58px, calc(100cqw / 1208), 1px);
-    --rise: 0;
     --ease: cubic-bezier(0.22, 1.1, 0.36, 1);
     position: relative;
     isolation: isolate;
-    height: calc((756 + var(--rise)) * var(--u));
-    transition: height 0.7s var(--ease);
-    &[data-open="true"] {
-      --rise: 170;
-    }
+    height: calc(756 * var(--u));
   }
   .folder-back,
   .folder-front {
@@ -246,12 +241,15 @@
     box-shadow:
       0 8px 24px #2a2c3838,
       0 1px 3px #2a2c3830;
-    transform: translateY(calc(var(--rise) * var(--u) * -1)) rotate(var(--r));
-    transition: transform 0.7s var(--ease);
+    transform: rotate(var(--r));
+    transition: transform 0.45s var(--ease);
+    cursor: pointer;
+    /* The prints are out on the wall. */
+    [data-empty="true"] > & {
+      opacity: 0;
+    }
     &:is(:hover, :focus-visible) {
-      transform: translateY(calc((var(--rise) + 44) * var(--u) * -1))
-        rotate(calc(var(--r) * 0.4));
-      transition-duration: 0.45s;
+      transform: translateY(calc(-44 * var(--u))) rotate(calc(var(--r) * 0.4));
     }
   }
   .folder-front {
@@ -393,12 +391,6 @@
     li:not(:last-child)::after {
       content: ",";
     }
-    a {
-      transition: color 0.2s;
-    }
-    a:hover {
-      color: var(--color-accent);
-    }
     button {
       display: inline-flex;
       align-items: center;
@@ -412,6 +404,158 @@
   }
 }
 
+/* The project wall: every card in the folder, laid out edge to edge. */
+@layer components {
+  .wall {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: clip;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+    &::backdrop {
+      background: var(--color-paper);
+      animation: wall-fade 0.45s both;
+    }
+    &[data-closing]::backdrop {
+      opacity: 0;
+      animation: none;
+      transition: opacity 0.5s 0.1s;
+    }
+    &[data-dragging] {
+      cursor: grabbing;
+    }
+  }
+  .wall-stage {
+    position: absolute;
+    inset: 0;
+  }
+  .wall-tile {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #e9eaed;
+    will-change: transform;
+    > button:first-child {
+      position: absolute;
+      inset: 0;
+      cursor: inherit;
+      border-radius: inherit;
+    }
+    &:has(> button:first-child:focus-visible) {
+      outline: 3px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    img {
+      object-fit: cover;
+      transition: opacity 0.4s var(--delay);
+    }
+  }
+  .wall:not([data-dragging]) .wall-tile > button:first-child {
+    cursor: pointer;
+  }
+  .wall-dots {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: var(--dots) 0 0 / 100% 100%;
+    image-rendering: pixelated;
+    mask: radial-gradient(circle at center, #000 3.1px, #0000 3.7px) 0 0 / 8px 8px;
+    transition: opacity 0.3s var(--delay);
+  }
+  .wall[data-zoomed="true"] .wall-tile[data-open="false"] {
+    img {
+      opacity: 0;
+    }
+    .wall-dots {
+      opacity: 1;
+    }
+  }
+  .wall-caption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 76px clamp(18px, 2.2vw, 32px) clamp(18px, 2.2vw, 30px);
+    color: #fff;
+    background: linear-gradient(#0000, #0c0d0fb8 45%, #0c0d0fe6);
+    pointer-events: none;
+    animation: wall-rise 0.5s 0.18s both cubic-bezier(0.2, 0.8, 0.2, 1);
+    h3 {
+      font-size: clamp(22px, 2vw, 28px);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+    p {
+      max-width: 520px;
+      color: #ffffffd9;
+    }
+    p + p {
+      margin-top: 10px;
+    }
+    a {
+      margin-top: 14px;
+      font-size: 19px;
+      pointer-events: auto;
+      &:focus-visible {
+        outline-color: #fff;
+      }
+    }
+  }
+  .wall-close {
+    position: absolute;
+    z-index: 200;
+    top: 20px;
+    right: 20px;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: 0 6px 20px #2a2c3838;
+    cursor: pointer;
+    transition: scale 0.2s;
+    animation: wall-fade 0.4s 0.35s both;
+    &:hover {
+      scale: 1.07;
+    }
+    [data-closing] & {
+      display: none;
+    }
+  }
+  .wall-close-tile {
+    z-index: 2;
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    background: #0c0d0f99;
+    color: #fff;
+    box-shadow: none;
+  }
+}
+
+@keyframes wall-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wall-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -420,5 +564,8 @@
   ::before,
   ::after {
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
   }
 }
