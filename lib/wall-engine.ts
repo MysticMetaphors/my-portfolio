@@ -15,11 +15,17 @@ type Tile = {
   project: number;
   zoom: number;
   zoomV: number;
+  /** What was last written to the element, to skip writes that change nothing. */
+  width: number;
+  layer: number;
+  opacity: string;
 };
 
 type Options = {
-  /** Where a project's print sits on screen, so tiles can fly from and to it. */
+  /** Where a project's print sits on screen, so its tiles can fly out of it. */
   origin: (project: number) => Origin | null;
+  /** Where its tiles go when the wall closes: inside the pocket, out of sight. */
+  pocket: (project: number) => Origin | null;
   onDragWhileZoomed: () => void;
   onClosed: () => void;
 };
@@ -32,13 +38,15 @@ const STAGGER = 260;
 /** Tile size, and a pool big enough to cover the screen while wrapping. */
 export function measure(vw: number, vh: number) {
   // Multiples of 24 keep the 8px dots whole at a 3:2 ratio.
-  const width = Math.max(216, Math.round((vw * (vw < 700 ? 0.62 : 0.27)) / 24) * 24);
-  const height = (width / 3) * 2;
+  // Phones get tall 3:4 tiles instead.
+  const tall = vw < 700;
+  const width = Math.max(216, Math.round((vw * (tall ? 0.75 : 0.27)) / 24) * 24);
+  const height = tall ? (width / 3) * 4 : (width / 3) * 2;
   // Whole repeats of the project pattern, so it carries on across the wrap.
   const cols = Math.ceil((Math.ceil(vw / (width + GAP)) + 2) / COUNT) * COUNT;
   let rows = Math.ceil(vh / (height + GAP)) + 2;
   while (!wraps(rows)) rows++;
-  return { width, height, cols, rows };
+  return { width, height, cols, rows, tall };
 }
 
 /**
@@ -62,7 +70,7 @@ const easeInOut = (t: number) =>
 
 export class WallEngine {
   private tiles: Tile[];
-  private size = { width: 0, height: 0, cols: 0, rows: 0 };
+  private size = { width: 0, height: 0, cols: 0, rows: 0, tall: false };
   private vw = 0;
   private vh = 0;
   private cam = { x: 0, y: 0 };
@@ -75,7 +83,10 @@ export class WallEngine {
   private frame = 0;
   private last = 0;
   private phase: "in" | "live" | "out" = "in";
-  private phaseStart = 0;
+  /** Time spent in the phase. A slow frame counts as a short one, not a skip. */
+  private elapsed = 0;
+  /** Measured once per flight: doing it for every tile and frame is slow. */
+  private origins: (Origin | null)[] = [];
   private reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   private abort = new AbortController();
 
@@ -94,6 +105,9 @@ export class WallEngine {
         project: Number(el.dataset.project),
         zoom: 0,
         zoomV: 0,
+        width: 0,
+        layer: -1,
+        opacity: "",
       }),
     );
 
@@ -108,7 +122,8 @@ export class WallEngine {
     root.addEventListener("click", this.onClickCapture, { ...on, capture: true });
     root.addEventListener("wheel", this.onWheel, { ...on, passive: false });
 
-    this.phaseStart = performance.now();
+    this.origins = projects.map((_, i) => options.origin(i));
+    delete root.dataset.closing;
     this.wake();
   }
 
@@ -126,6 +141,9 @@ export class WallEngine {
 
   select(index: number) {
     this.selected = index;
+    this.tiles.forEach((tile) => {
+      tile.el.style.setProperty("--delay", `${this.ripple(tile)}ms`);
+    });
     if (index >= 0) {
       const { x, y } = this.cellPosition(this.tiles[index]);
       const b = this.block();
@@ -136,6 +154,20 @@ export class WallEngine {
     }
     this.vel = { x: 0, y: 0 };
     this.wake();
+  }
+
+  /** The others turn to dots one after the other, starting beside the open one. */
+  private ripple(tile: Tile) {
+    const open = this.tiles[this.selected];
+    if (!open) return 0;
+    const { cols, rows } = this.size;
+    const wrap = (d: number, n: number) => Math.min(d, n - d);
+    return Math.round(
+      Math.hypot(
+        wrap(Math.abs(tile.col - open.col), cols),
+        wrap(Math.abs(tile.row - open.row), rows),
+      ) * 55,
+    );
   }
 
   /** Brings a tile to the middle, for keyboard focus. */
@@ -162,7 +194,8 @@ export class WallEngine {
     this.target = null;
     this.vel = { x: 0, y: 0 };
     this.phase = "out";
-    this.phaseStart = performance.now();
+    this.elapsed = 0;
+    this.origins = projects.map((_, i) => this.options.pocket(i));
     this.root.dataset.closing = "";
     this.wake();
   }
@@ -178,7 +211,7 @@ export class WallEngine {
   /** A zoomed tile covers two columns and two rows, or most of a phone. */
   private block() {
     const { width, height } = this.size;
-    if (this.vw < 700) {
+    if (this.size.tall) {
       const w = this.vw - 24;
       const h = Math.min(this.vh * 0.66, w * 1.3);
       return { width: w, height: h, dx: (width - w) / 2, dy: (height - h) / 2 };
@@ -265,6 +298,7 @@ export class WallEngine {
   private tick = (now: number) => {
     this.frame = 0;
     const dt = clamp((now - this.last) / 16.667, 0.2, 3);
+    this.elapsed += Math.min(now - this.last, 34);
     this.last = now;
     let busy = false;
 
@@ -311,7 +345,6 @@ export class WallEngine {
 
     const { width, height } = this.size;
     const block = this.block();
-    const elapsed = now - this.phaseStart;
     const reach = Math.hypot(this.vw, this.vh) / 2;
     const flying = this.phase !== "live";
     let landed = true;
@@ -341,8 +374,11 @@ export class WallEngine {
       const w = mix(width, block.width, z);
       const h = mix(height, block.height, z);
       const style = tile.el.style;
-      style.width = `${w.toFixed(2)}px`;
-      style.height = `${h.toFixed(2)}px`;
+      if (tile.width !== w) {
+        tile.width = w;
+        style.width = `${w.toFixed(2)}px`;
+        style.height = `${h.toFixed(2)}px`;
+      }
 
       let transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
       let opacity = "";
@@ -357,24 +393,24 @@ export class WallEngine {
         const out = this.phase === "out";
         const fly = this.reduce ? 1 : out ? FLY * 0.72 : FLY;
         const wait = this.reduce ? 0 : (out ? 1.4 - distance : distance) * STAGGER * (out ? 0.4 : 1);
-        const t = clamp((elapsed - wait) / fly, 0, 1);
+        const t = clamp((this.elapsed - wait) / fly, 0, 1);
         if (t < 1) landed = false;
         const p = out ? 1 - easeInOut(t) : easeOut(t);
-        const from = this.reduce ? null : this.options.origin(tile.project);
+        const from = this.reduce ? null : this.origins[tile.project];
         if (from) {
           const scale = mix(from.width / w, 1, p);
           const cx = mix(from.x, x + w / 2, p);
           const cy = mix(from.y, y + h / 2, p);
           transform = `translate3d(${(cx - w / 2).toFixed(2)}px, ${(cy - h / 2).toFixed(2)}px, 0) rotate(${(from.rotate * (1 - p)).toFixed(2)}deg) scale(${scale.toFixed(4)})`;
         }
-        opacity = clamp(out ? (1 - t) * 6 : t * 9, 0, 1).toFixed(3);
+        opacity = clamp(out ? 1 : t * 9, 0, 1).toFixed(3);
         // The middle of the wall leaves the folder first, on top.
         layer = 100 - Math.round(distance * 50);
       }
 
       style.transform = transform;
-      style.opacity = opacity;
-      style.zIndex = String(layer);
+      if (tile.opacity !== opacity) style.opacity = tile.opacity = opacity;
+      if (tile.layer !== layer) style.zIndex = String((tile.layer = layer));
     });
 
     if (flying) {

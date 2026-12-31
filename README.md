@@ -15,7 +15,7 @@ npm run dev
 - `lib/stack.ts`: technology logos
 - `app/globals.css`: colours (`--color-accent` is the accent) and the folder styles
 - `components/featured-projects.tsx`: the opening strip, using [feral-blinds](https://feralui.dev/blinds), and the swipeable cards that replace it on phones
-- `components/project-folder.tsx`: the zipper folder
+- `components/project-folder.tsx` and `components/folder-front.tsx`: the zipper folder
 - `components/project-wall.tsx` and `lib/wall-engine.ts`: the full-screen project wall
 - `public/projects/`: two images for each project, `-wide` (2400×1600) and `-tall` (1080×1440, for phone cards), with the project pages' extra images in `pages/`. Replace a file with the same name to update it.
 

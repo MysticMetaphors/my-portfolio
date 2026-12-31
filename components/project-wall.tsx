@@ -2,6 +2,7 @@
 
 import Image, { getImageProps } from "next/image";
 import {
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -11,12 +12,17 @@ import {
 } from "react";
 import { projectPath, projects } from "@/lib/content";
 import { measure, projectAt, WallEngine, type Origin } from "@/lib/wall-engine";
+import { FolderFront } from "./folder-front";
 import { Arrow } from "./icons";
 
 const DOT = 8;
 
 /** Shared with the folder, so the wall reuses images that are already loaded. */
-export const PRINT_SIZES = "(max-width: 700px) 100vw, 55vw";
+export const PRINT_SIZES = "(max-width: 700px) 50vw, 600px";
+/** The same goes for the phone cards. */
+const TALL_SIZES = "360px";
+/** An open tile covers four, so it swaps to a larger file. */
+const OPEN_SIZES = "55vw";
 
 /** A tiny copy of the image, one pixel per dot. CSS scales and masks it. */
 async function pixelate(src: string, cols: number, rows: number) {
@@ -43,7 +49,10 @@ const Cross = () => (
 );
 
 type Props = {
-  start: number;
+  /** The project to open on, or null to stay closed. */
+  start: number | null;
+  /** Where the folder is on screen. */
+  box: () => DOMRect;
   origin: (project: number) => Origin | null;
   onClosing: () => void;
   onClosed: () => void;
@@ -53,14 +62,119 @@ type Props = {
 const thumbnail = (src: string) =>
   getImageProps({ src, alt: "", width: 256, height: 160 }).props.src;
 
-export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
+type TileProps = {
+  index: number;
+  cols: number;
+  tall: boolean;
+  open: boolean;
+  /** Whether Tab can reach it. */
+  tabbable: boolean;
+  onZoom: (index: number) => void;
+  onReveal: (index: number) => void;
+};
+
+/** Memoised, so opening one tile doesn't redraw the whole wall. */
+const WallTile = memo(function WallTile({
+  index,
+  cols,
+  tall,
+  open,
+  tabbable,
+  onZoom,
+  onReveal,
+}: TileProps) {
+  const col = index % cols;
+  const row = Math.floor(index / cols);
+  const number = projectAt(col, row);
+  const project = projects[number];
+  return (
+    <div
+      data-tile
+      data-col={col}
+      data-row={row}
+      data-project={number}
+      data-open={open}
+      className="wall-tile"
+    >
+      <button
+        type="button"
+        aria-label={project.name}
+        aria-expanded={open}
+        aria-hidden={isPrimary(index) || open ? undefined : true}
+        tabIndex={tabbable ? 0 : -1}
+        onClick={() => onZoom(open ? -1 : index)}
+        onFocus={(e) => {
+          if (e.target.matches(":focus-visible")) onReveal(index);
+        }}
+      >
+        <Image
+          src={tall ? project.portrait : project.image}
+          alt=""
+          fill
+          loading="eager"
+          decoding="sync"
+          draggable={false}
+          sizes={tall ? TALL_SIZES : open ? OPEN_SIZES : PRINT_SIZES}
+        />
+        <span
+          className="wall-dots"
+          style={{ backgroundImage: `var(--dots-${number})` }}
+        />
+      </button>
+      {open && (
+        <div className="wall-caption">
+          <h3>{project.name}</h3>
+          <p>{project.tags}</p>
+          <p>{project.summary}</p>
+          <a href={projectPath(project)} data-no-drag className="cta">
+            View project <Arrow />
+          </a>
+        </div>
+      )}
+      {open && (
+        <button
+          type="button"
+          data-no-drag
+          aria-label={`Close ${project.name}`}
+          onClick={() => onZoom(-1)}
+          className="wall-close wall-close-tile"
+        >
+          <Cross />
+        </button>
+      )}
+    </div>
+  );
+});
+
+/** One tile per project is enough for keyboards and screen readers. */
+const isPrimary = (index: number) => index < projects.length;
+
+export function ProjectWall({
+  start,
+  box,
+  origin,
+  onClosing,
+  onClosed,
+}: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const pocket = useRef<HTMLDivElement>(null);
   const engine = useRef<WallEngine | null>(null);
   const [selected, setSelected] = useState(-1);
   const [dots, setDots] = useState<string[]>([]);
-  // Only ever rendered after a click, so the window is there to measure.
+  // Only ever rendered in the browser, so the window is there to measure.
   const [size, setSize] = useState(() => measure(innerWidth, innerHeight));
+  const isOpen = start !== null;
+
+  /** Lays the copy of the pocket exactly over the real one. */
+  const placePocket = useCallback(() => {
+    const { left, top, width } = box();
+    Object.assign(pocket.current!.style, {
+      left: `${left}px`,
+      top: `${top}px`,
+      width: `${width}px`,
+    });
+  }, [box]);
 
   const zoom = useCallback((index: number) => {
     // Closing removes the focused link, so hand focus back to its tile.
@@ -75,42 +189,68 @@ export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
 
   const close = useCallback(() => {
     setSelected(-1);
+    placePocket();
     onClosing();
     engine.current?.close();
-  }, [onClosing]);
+  }, [onClosing, placePocket]);
 
   const callbacks = useRef({ origin, onClosed });
   useEffect(() => {
     callbacks.current = { origin, onClosed };
   });
 
-  const { cols, rows, width, height } = size;
+  const reveal = useCallback((index: number) => {
+    if (!dialog.current?.querySelector('[data-open="true"]'))
+      engine.current?.reveal(index);
+  }, []);
+
+  const { cols, rows, width, height, tall } = size;
+
+  useEffect(() => {
+    const onResize = () => {
+      const next = measure(innerWidth, innerHeight);
+      setSize((now) =>
+        Object.entries(next).every(([k, v]) => now[k as keyof typeof now] === v)
+          ? now
+          : next,
+      );
+      setSelected(-1);
+      engine.current?.select(-1);
+      engine.current?.resize();
+    };
+    addEventListener("resize", onResize);
+    return () => removeEventListener("resize", onResize);
+  }, []);
 
   useLayoutEffect(() => {
+    if (start === null) return;
     const el = dialog.current!;
+    placePocket();
     if (!el.open) el.showModal();
     const wall = new WallEngine(el, stage.current!, start, {
       origin: (p) => callbacks.current.origin(p),
+      pocket: (p) => {
+        const from = callbacks.current.origin(p);
+        const front = pocket.current!.querySelector(".folder-front")!;
+        const { top } = front.getBoundingClientRect();
+        // Small enough to fit behind the front, whatever the tile's shape.
+        const width = from ? from.width * 0.6 : 0;
+        return from && { ...from, width, y: top + width };
+      },
       onDragWhileZoomed: () => zoom(-1),
       onClosed: () => el.close(),
     });
     engine.current = wall;
-    const onResize = () => {
-      setSize(measure(el.clientWidth, el.clientHeight));
-      setSelected(-1);
-      wall.select(-1);
-      wall.resize();
-    };
-    addEventListener("resize", onResize);
     return () => {
-      removeEventListener("resize", onResize);
       wall.destroy();
+      engine.current = null;
     };
     // A new pool size means new tiles, so the engine starts again with them.
-  }, [start, zoom, cols, rows]);
+  }, [start, zoom, placePocket, cols, rows]);
 
   // Hide the page scrollbar without letting the page behind shift.
   useLayoutEffect(() => {
+    if (!isOpen) return;
     const page = document.documentElement;
     const bar = innerWidth - page.clientWidth;
     page.style.overflow = "hidden";
@@ -119,7 +259,7 @@ export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
       page.style.overflow = "";
       document.body.style.paddingRight = "";
     };
-  }, []);
+  }, [isOpen]);
 
   useEffect(() => {
     if (selected < 0) return;
@@ -132,17 +272,20 @@ export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
     let live = true;
     Promise.all(
       projects.map((p) =>
-        pixelate(thumbnail(p.image), width / DOT, height / DOT).catch(() => ""),
+        pixelate(
+          thumbnail(tall ? p.portrait : p.image),
+          width / DOT,
+          height / DOT,
+        ).catch(() => ""),
       ),
     ).then((all) => live && setDots(all));
     return () => {
       live = false;
     };
-  }, [width, height]);
+  }, [width, height, tall]);
 
   const zoomed = selected >= 0;
-  const selectedCol = selected % cols;
-  const selectedRow = Math.floor(selected / cols);
+  const back = () => (zoomed ? zoom(-1) : close());
 
   return (
     <dialog
@@ -152,11 +295,16 @@ export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
       data-zoomed={zoomed}
       onCancel={(e) => {
         e.preventDefault();
-        if (zoomed) zoom(-1);
-        else close();
+        back();
       }}
       onClose={() => callbacks.current.onClosed()}
       onKeyDown={(e) => {
+        // A second Escape in a row would skip onCancel and shut the dialog.
+        if (e.key === "Escape") {
+          e.preventDefault();
+          back();
+          return;
+        }
         const step = {
           ArrowLeft: [-1, 0],
           ArrowRight: [1, 0],
@@ -168,85 +316,32 @@ export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
         engine.current?.pan(step[0], step[1]);
       }}
     >
-      <div ref={stage} className="wall-stage">
-        {Array.from({ length: cols * rows }, (_, i) => {
-          const col = i % cols;
-          const row = Math.floor(i / cols);
-          const index = projectAt(col, row);
-          const project = projects[index];
-          const open = selected === i;
-          // One tile per project is enough for keyboards and screen readers.
-          const primary = row === 0 && col < projects.length;
-          const wrap = (d: number, n: number) => Math.min(d, n - d);
-          const distance = zoomed
-            ? Math.hypot(
-                wrap(Math.abs(col - selectedCol), cols),
-                wrap(Math.abs(row - selectedRow), rows),
-              )
-            : 0;
-          return (
-            <div
-              key={i}
-              data-tile
-              data-col={col}
-              data-row={row}
-              data-project={index}
-              data-open={open}
-              className="wall-tile"
-              style={
-                {
-                  "--dots": dots[index],
-                  "--delay": `${Math.round(distance * 55)}ms`,
-                } as CSSProperties
-              }
-            >
-              <button
-                type="button"
-                aria-label={project.name}
-                aria-expanded={open}
-                aria-hidden={primary || open ? undefined : true}
-                tabIndex={primary && !zoomed ? 0 : -1}
-                onClick={() => zoom(open ? -1 : i)}
-                onFocus={(e) => {
-                  if (e.target.matches(":focus-visible") && !zoomed)
-                    engine.current?.reveal(i);
-                }}
-              >
-                <Image
-                  src={project.image}
-                  alt=""
-                  fill
-                  loading="eager"
-                  decoding="sync"
-                  draggable={false}
-                  sizes={PRINT_SIZES}
-                />
-                <span className="wall-dots" />
-              </button>
-              {open && (
-                <div className="wall-caption">
-                  <h3>{project.name}</h3>
-                  <p>{project.tags}</p>
-                  <p>{project.summary}</p>
-                  <a href={projectPath(project)} data-no-drag className="cta">
-                    View project <Arrow />
-                  </a>
-                </div>
-              )}
-              {open && (
-                <button
-                  type="button"
-                  data-no-drag
-                  aria-label={`Close ${project.name}`}
-                  onClick={() => zoom(-1)}
-                  className="wall-close wall-close-tile"
-                >
-                  <Cross />
-                </button>
-              )}
-            </div>
-          );
-        })}
+      <div
+        ref={stage}
+        className="wall-stage"
+        style={
+          Object.fromEntries(
+            dots.map((dot, i) => [`--dots-${i}`, dot]),
+          ) as CSSProperties
+        }
+      >
+        {Array.from({ length: cols * rows }, (_, i) => (
+          <WallTile
+            key={i}
+            index={i}
+            cols={cols}
+            tall={tall}
+            open={selected === i}
+            tabbable={isPrimary(i) && !zoomed}
+            onZoom={zoom}
+            onReveal={reveal}
+          />
+        ))}
+      </div>
+      <div ref={pocket} className="folder-box wall-pocket" aria-hidden inert>
+        <div className="folder">
+          <FolderFront />
+        </div>
       </div>
       <button
         type="button"
