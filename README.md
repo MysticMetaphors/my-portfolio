@@ -11,6 +11,7 @@ npm run dev
 
 - `lib/content.ts`: all copy, links, services and projects
 - `lib/case-studies.ts`: the text and images on each project page (`app/projects/[slug]`)
+- `lib/about.ts`: the text and videos on the About page. The résumé is `public/von-bryan-resume.pdf`
 - `lib/stack.ts`: technology logos
 - `app/globals.css`: colours (`--color-accent` is the accent) and the folder styles
 - `components/featured-projects.tsx`: the opening strip, using [feral-blinds](https://feralui.dev/blinds), and the swipeable cards that replace it on phones

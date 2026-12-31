@@ -6,7 +6,9 @@ export const site = {
   email: "vonbanalbryan18v@gmail.com",
   phone: { label: "+63 960 687 4147", href: "tel:+639606874147" },
   booking: "https://cal.com/von-bryan-banal-icmjdv",
+  resume: "/von-bryan-resume.pdf",
   socials: [
+    { label: "WhatsApp", href: "https://wa.me/639606874147" },
     { label: "Behance", href: "https://www.behance.net/vonbryanbaal" },
     { label: "Facebook", href: "https://www.facebook.com/vonbryan.banal.1/" },
     { label: "Discord", href: "https://discord.com/users/myst1cmetaph0rs" },
@@ -17,8 +19,7 @@ export const site = {
 export const nav = [
   { label: "Services", href: "/#services" },
   { label: "Projects", href: "/#projects" },
-  // The About page still lives on the Framer site until it is rebuilt here.
-  { label: "About", href: "https://von-bryan.framer.website/about-me" },
+  { label: "About", href: "/about" },
   { label: "Contact", href: "/#contact" },
 ];
 
