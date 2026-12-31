@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { nav, site } from "@/lib/content";
 
@@ -29,7 +30,7 @@ export function Header() {
 
   return (
     <header className="wrap relative z-20 flex items-center justify-between pt-7">
-      <a href="#top" className="flex items-center gap-3 text-lg font-semibold">
+      <Link href="/#top" className="flex items-center gap-3 text-lg font-semibold">
         <Image
           src="/von-bryan.webp"
           alt=""
@@ -39,11 +40,11 @@ export function Header() {
           className="rounded-full"
         />
         {site.name}
-      </a>
+      </Link>
       <div ref={menu} className="flex items-center gap-3 font-medium">
-        <a href="#contact" className="link px-2 py-2">
+        <Link href="/#contact" className="link px-2 py-2">
           Contact
-        </a>
+        </Link>
         <button
           ref={button}
           type="button"
