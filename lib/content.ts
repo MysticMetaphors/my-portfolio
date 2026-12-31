@@ -61,6 +61,10 @@ export type Project = {
   image: string;
   /** Tighter crop, used wherever the project appears as a card. */
   cover?: string;
+  /** Upright version for the tall phone cards, if `image` can't be cropped. */
+  portrait?: string;
+  /** Which part of `image` the tall phone cards show, from left to right. */
+  focus?: string;
   href: string;
 };
 
@@ -71,6 +75,7 @@ export const projects: Project[] = [
     summary:
       "A writing platform for Filipino writer Levi, connecting his 150k+ followers through stories, ideas, and community interaction.",
     image: "/projects/the-draft.webp",
+    focus: "68%",
     href: caseStudy("the-draft"),
   },
   {
@@ -80,6 +85,7 @@ export const projects: Project[] = [
       "An AI-powered platform for managing multiple brands’ communications and social media in one place.",
     image: "/projects/polysphere.webp",
     cover: "/projects/polysphere-cover.webp",
+    portrait: "/projects/polysphere-portrait.webp",
     href: caseStudy("polysphere"),
   },
   {
@@ -88,6 +94,7 @@ export const projects: Project[] = [
     summary:
       "A fictional travel agency concept focused on generating leads through better website design and structure.",
     image: "/projects/travago.webp",
+    focus: "32%",
     href: caseStudy("travago"),
   },
   {
@@ -96,6 +103,7 @@ export const projects: Project[] = [
     summary:
       "A fictional tech company focused on smart digital solutions and modern web experiences.",
     image: "/projects/quantumn.webp",
+    focus: "25%",
     href: caseStudy("quantumn"),
   },
   {
@@ -105,6 +113,7 @@ export const projects: Project[] = [
     summary:
       "A redesign of a client’s current website, built to convert and to put UI/UX first.",
     image: "/projects/e-commerce.webp",
+    focus: "41%",
     href: caseStudy("e-commerce-website-design"),
   },
   {
@@ -114,6 +123,7 @@ export const projects: Project[] = [
     summary:
       "An offline-first mobile app that helps independent educators manage their daily tasks in one place.",
     image: "/projects/aurora.webp",
+    focus: "26%",
     href: caseStudy("aurora-iems"),
   },
 ];
