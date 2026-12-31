@@ -20,7 +20,7 @@ const items = projects.map((p) => {
     src: p.image,
     alt: "",
     fill: true,
-    sizes: "(width < 700px) 1px, 1200px",
+    sizes: "(width < 700px) 1px, max(910px, 53vw)",
   });
   return {
     title: p.name,

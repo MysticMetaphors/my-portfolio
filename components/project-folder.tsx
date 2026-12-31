@@ -1,10 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useRef, useState, type CSSProperties } from "react";
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { projects } from "@/lib/content";
-import { Arrow } from "./icons";
 import { PRINT_SIZES, ProjectWall } from "./project-wall";
+import { FolderFront } from "./folder-front";
 
 /**
  * Where each print sits in the pocket: x and width in %, y in folder units.
@@ -25,13 +32,33 @@ const layer = [2, 5, 1, 4, 7, 3, 6];
 export function ProjectFolder() {
   // The project the wall opens on, or null while the folder is closed.
   const [start, setStart] = useState<number | null>(null);
-  const [unzipped, setUnzipped] = useState(false);
+  // Stays empty while the wall is open. The prints rise again as it closes.
+  const [empty, setEmpty] = useState(false);
+  // The wall is built as the folder comes near, so opening it doesn't wait.
+  const [near, setNear] = useState(false);
+  const folder = useRef<HTMLDivElement>(null);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  useEffect(() => {
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        startTransition(() => setNear(true));
+      },
+      { rootMargin: "600px" },
+    );
+    seen.observe(folder.current!);
+    return () => seen.disconnect();
+  }, []);
+
   const open = (project: number) => {
-    setUnzipped(true);
+    setNear(true);
+    setEmpty(true);
     setStart(project);
   };
+
+  const box = useCallback(() => folder.current!.getBoundingClientRect(), []);
 
   const origin = useCallback((project: number) => {
     const el = refs.current[project];
@@ -47,11 +74,7 @@ export function ProjectFolder() {
 
   return (
     <div className="folder-box">
-      <div
-        className="folder"
-        data-open={unzipped}
-        data-empty={start !== null}
-      >
+      <div ref={folder} className="folder" data-empty={empty}>
         <div className="folder-back" aria-hidden>
           <svg viewBox="0 0 454 66" preserveAspectRatio="none">
             <path d="M0 66V50Q0 0 50 0H330C392 0 392 66 454 66Z" />
@@ -91,40 +114,19 @@ export function ProjectFolder() {
           );
         })}
 
-        <div className="folder-front">
-          <div className="zip" aria-hidden>
-            <div className="zip-teeth" />
-            <div className="zip-pull">
-              <i />
-            </div>
-          </div>
-          <div className="folder-stitch" aria-hidden />
-          <span className="folder-tag" aria-hidden>
-            WORK
-          </span>
-          <div className="folder-label">
-            <div>
-              <h3>{projects.length} projects</h3>
-              <ul>
-                {projects.map((p) => (
-                  <li key={p.name}>{p.shortName ?? p.name}</li>
-                ))}
-              </ul>
-            </div>
-            <button type="button" aria-haspopup="dialog" onClick={() => open(1)}>
-              Open folder
-              <Arrow className="size-[22px]" />
-            </button>
-          </div>
-        </div>
+        <FolderFront onOpen={() => open(1)} />
       </div>
 
-      {start !== null && (
+      {near && (
         <ProjectWall
           start={start}
+          box={box}
           origin={origin}
-          onClosing={() => setUnzipped(false)}
-          onClosed={() => setStart(null)}
+          onClosing={() => setEmpty(false)}
+          onClosed={() => {
+            setEmpty(false);
+            setStart(null);
+          }}
         />
       )}
     </div>
