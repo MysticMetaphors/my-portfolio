@@ -3,7 +3,7 @@
 import { Blinds } from "feral-blinds";
 import "feral-blinds/blinds.css";
 import Image from "next/image";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { projects } from "@/lib/content";
 import { Arrow } from "./icons";
 
@@ -30,7 +30,7 @@ const usePhone = () =>
     () => null,
   );
 
-/** Blinds on larger screens, plain tappable cards on phones. */
+/** Blinds on larger screens, a swipeable row of cards on phones. */
 export function FeaturedProjects() {
   const phone = usePhone();
   return (
@@ -42,28 +42,45 @@ export function FeaturedProjects() {
 }
 
 function Cards() {
+  const [current, setCurrent] = useState(0);
   return (
-    <ul className="project-cards">
-      {projects.map((p) => (
-        <li key={p.name}>
-          <a href={p.href}>
-            <span className="project-card-image">
-              <Image
-                src={p.cover ?? p.image}
-                alt=""
-                fill
-                sizes="(max-width: 700px) 100vw, 1px"
-              />
-            </span>
-            <span className="project-card-text">
-              <b>{p.name}</b>
-              <span>{p.tags}</span>
-            </span>
-            <Arrow />
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div className="project-cards">
+      <ul
+        onScroll={(e) => {
+          const row = e.currentTarget;
+          const end = row.scrollWidth - row.clientWidth;
+          if (end > 0)
+            setCurrent(
+              Math.round((row.scrollLeft / end) * (projects.length - 1)),
+            );
+        }}
+      >
+        {projects.map((p) => (
+          <li key={p.name}>
+            <a href={p.href}>
+              <span className="project-card-image">
+                <Image
+                  src={p.cover ?? p.image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 700px) 84vw, 1px"
+                />
+              </span>
+              <span className="project-card-text">
+                <b>{p.name}</b>
+                <span>{p.tags}</span>
+              </span>
+              <Arrow />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div className="project-dots" aria-hidden>
+        {projects.map((p, i) => (
+          <i key={p.name} data-current={i === current} />
+        ))}
+      </div>
+    </div>
   );
 }
 
