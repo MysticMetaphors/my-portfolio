@@ -2,7 +2,7 @@
 
 import { Blinds } from "feral-blinds";
 import "feral-blinds/blinds.css";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import {
   type DragEvent,
   type MouseEvent,
@@ -13,11 +13,22 @@ import {
 } from "react";
 import { projectPath, projects } from "@/lib/content";
 
-const items = projects.map((p) => ({
-  title: p.name,
-  subtitle: p.tags,
-  image: p.cover ?? p.image,
-}));
+// Blinds draws its own <img>, so hand it the resized files, not the originals.
+const items = projects.map((p) => {
+  const { props } = getImageProps({
+    src: p.cover ?? p.image,
+    alt: "",
+    fill: true,
+    sizes: "(width < 700px) 1px, 1200px",
+  });
+  return {
+    title: p.name,
+    subtitle: p.tags,
+    image: props.src,
+    srcSet: props.srcSet,
+    sizes: props.sizes,
+  };
+});
 
 // Matches the 700px breakpoint in globals.css.
 const PHONE = "(width < 700px)";
