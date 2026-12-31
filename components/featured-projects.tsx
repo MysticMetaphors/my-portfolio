@@ -12,7 +12,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { projectPath, projects } from "@/lib/content";
+import { cursorFor, projectPath, projects } from "@/lib/content";
 
 // Blinds draws its own <img>, so hand it the resized files, not the originals.
 const items = projects.map((p) => {
@@ -169,6 +169,7 @@ function Cards() {
     <div className="project-cards">
       <ul
         {...grab}
+        data-cursor="Drag"
         onScroll={(e) => {
           const row = e.currentTarget;
           const end = row.scrollWidth - row.clientWidth;
@@ -180,7 +181,7 @@ function Cards() {
       >
         {projects.map((p) => (
           <li key={p.name}>
-            <a href={projectPath(p)}>
+            <a href={projectPath(p)} data-cursor={cursorFor(p)}>
               <Image
                 src={p.portrait}
                 alt=""
@@ -220,7 +221,12 @@ function Strip() {
         new FocusEvent("focusin", { bubbles: true }),
       );
   };
-  useEffect(keepOpen, []);
+  useEffect(() => {
+    keepOpen();
+    slatsIn(root.current!).forEach((slat, i) => {
+      slat.dataset.cursor = cursorFor(projects[i]);
+    });
+  }, []);
 
   return (
     <div

@@ -7,7 +7,7 @@ import { Header } from "@/components/header";
 import { Arrow } from "@/components/icons";
 import { Invite } from "@/components/invite";
 import { caseStudies, type Section } from "@/lib/case-studies";
-import { PROJECT_IMAGE, projectPath, projects, site } from "@/lib/content";
+import { cursorFor, PROJECT_IMAGE, projectPath, projects, site } from "@/lib/content";
 
 export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }));
@@ -128,7 +128,11 @@ export default async function ProjectPage({
         )}
 
         <section aria-label="Next project" className="wrap section">
-          <a href={projectPath(next)} className="case-next">
+          <a
+            href={projectPath(next)}
+            data-cursor={cursorFor(next)}
+            className="case-next"
+          >
             <span>
               <span className="label">Next project</span>
               <span className="display mt-3 flex items-center gap-4 text-[clamp(30px,4.4vw,44px)] leading-[1.15]">

@@ -134,6 +134,10 @@ export const projects: Project[] = [
   },
 ];
 
+/** What the tag beside the mouse says over a link to the project. */
+export const cursorFor = (project: Project) =>
+  `View ${project.shortName ?? project.name}`;
+
 export const projectPath = (project: Project) => `/projects/${project.slug}`;
 
 export const testimonial = {

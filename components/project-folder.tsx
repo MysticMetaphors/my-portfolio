@@ -92,6 +92,7 @@ export function ProjectFolder() {
               type="button"
               aria-label={`Open the folder at ${p.name}`}
               onClick={() => open(i)}
+              data-cursor="Open folder"
               className="folder-print"
               style={
                 {

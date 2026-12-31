@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { CursorTag } from "@/components/cursor-tag";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { site } from "@/lib/content";
 import "./globals.css";
@@ -39,6 +40,7 @@ export default function RootLayout({
       <body>
         <SmoothScroll />
         {children}
+        <CursorTag />
       </body>
     </html>
   );

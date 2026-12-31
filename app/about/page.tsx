@@ -5,7 +5,7 @@ import { Header } from "@/components/header";
 import { Arrow } from "@/components/icons";
 import { Invite } from "@/components/invite";
 import { about } from "@/lib/about";
-import { projectPath, projects, site } from "@/lib/content";
+import { cursorFor, projectPath, projects, site } from "@/lib/content";
 import { stack } from "@/lib/stack";
 
 const title = `About | ${site.name}`;
@@ -83,7 +83,11 @@ export default function AboutPage() {
           <ul className="mt-12 grid gap-x-7 gap-y-12 sm:grid-cols-2">
             {proud.map((project) => (
               <li key={project.slug}>
-                <a href={projectPath(project)} className="about-project">
+                <a
+                  href={projectPath(project)}
+                  data-cursor={cursorFor(project)}
+                  className="about-project"
+                >
                   <span className="case-shot">
                     <Image
                       src={project.image}
