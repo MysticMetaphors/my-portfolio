@@ -7,7 +7,7 @@ import { Header } from "@/components/header";
 import { Arrow } from "@/components/icons";
 import { Invite } from "@/components/invite";
 import { caseStudies, type Section } from "@/lib/case-studies";
-import { projectPath, projects, site } from "@/lib/content";
+import { PROJECT_IMAGE, projectPath, projects, site } from "@/lib/content";
 
 export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }));
@@ -74,8 +74,7 @@ export default async function ProjectPage({
             <Image
               src={project.image}
               alt={`Preview of ${project.name}`}
-              width={project.size[0]}
-              height={project.size[1]}
+              {...PROJECT_IMAGE}
               sizes="(max-width: 1600px) 100vw, 1600px"
               preload
             />
@@ -138,7 +137,7 @@ export default async function ProjectPage({
             </span>
             <span className="case-shot">
               <Image
-                src={next.cover ?? next.image}
+                src={next.image}
                 alt=""
                 fill
                 sizes="(max-width: 700px) 100vw, 600px"

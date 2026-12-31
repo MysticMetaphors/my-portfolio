@@ -132,7 +132,7 @@ export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
     let live = true;
     Promise.all(
       projects.map((p) =>
-        pixelate(thumbnail(p.cover ?? p.image), width / DOT, height / DOT).catch(() => ""),
+        pixelate(thumbnail(p.image), width / DOT, height / DOT).catch(() => ""),
       ),
     ).then((all) => live && setDots(all));
     return () => {
@@ -176,7 +176,7 @@ export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
           const project = projects[index];
           const open = selected === i;
           // One tile per project is enough for keyboards and screen readers.
-          const primary = row === 0 && col < 6;
+          const primary = row === 0 && col < projects.length;
           const wrap = (d: number, n: number) => Math.min(d, n - d);
           const distance = zoomed
             ? Math.hypot(
@@ -213,7 +213,7 @@ export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
                 }}
               >
                 <Image
-                  src={project.cover ?? project.image}
+                  src={project.image}
                   alt=""
                   fill
                   loading="eager"

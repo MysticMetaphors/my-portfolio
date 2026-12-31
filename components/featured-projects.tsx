@@ -17,7 +17,7 @@ import { projectPath, projects } from "@/lib/content";
 // Blinds draws its own <img>, so hand it the resized files, not the originals.
 const items = projects.map((p) => {
   const { props } = getImageProps({
-    src: p.cover ?? p.image,
+    src: p.image,
     alt: "",
     fill: true,
     sizes: "(width < 700px) 1px, 1200px",
@@ -182,12 +182,10 @@ function Cards() {
           <li key={p.name}>
             <a href={projectPath(p)}>
               <Image
-                src={p.portrait ?? p.image}
+                src={p.portrait}
                 alt=""
                 fill
-                // The wide images are cropped, so ask for more than card width.
-                sizes={p.portrait ? "360px" : "(width < 700px) 820px, 1px"}
-                style={{ objectPosition: p.portrait ? undefined : p.focus }}
+                sizes="360px"
               />
               <span className="project-card-text">
                 <b>{p.shortName ?? p.name}</b>

@@ -108,6 +108,75 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     ],
   },
+  optiq: {
+    lead: "Optiq reads a website the way search engines and AI assistants do. It scores what it finds, puts the problems in order, and explains how to fix each one, so the people looking after a site know where to start.",
+    facts: [
+      { label: "Type", value: "SaaS platform" },
+      { label: "Focus", value: "SEO, AI search, web analytics" },
+      { label: "Built with", value: "Next.js, Supabase, Tailwind CSS" },
+      { label: "Status", value: "Live, in beta" },
+    ],
+    link: { label: "Visit optiqseo.com", href: "https://optiqseo.com/" },
+    sections: [
+      {
+        heading: "What to fix first",
+        text: [
+          "An SEO report can easily turn into a long list with no clear starting point. Optiq gives each website a score out of 100, then lists the issues with the worst at the top.",
+          "Every issue names the pages it affects, says why it matters and explains how to fix it.",
+        ],
+        shots: [
+          {
+            src: "/projects/pages/optiq-seo-audit.webp",
+            wide: true,
+            width: 1574,
+            height: 802,
+            alt: "An Optiq SEO audit with four scores above a list of issues marked high, medium and low",
+            caption: "An SEO audit, with the most serious issues first",
+          },
+        ],
+      },
+      {
+        heading: "Beyond the search results",
+        text: [
+          "People now ask AI assistants the questions they used to type into Google. Optiq gives that its own score, based on whether AI search can reach a site, read it and tell who is behind it.",
+          "Visits and page speed are tracked beside the audits. The analytics use no cookies.",
+        ],
+        shots: [
+          {
+            src: "/projects/pages/optiq-geo-intelligence.webp",
+            width: 900,
+            height: 896,
+            alt: "A table of AI crawlers, such as OAI-SearchBot and PerplexityBot, and what each is used for",
+            caption: "The AI crawlers Optiq checks for",
+          },
+          {
+            src: "/projects/pages/optiq-traffic-analytics.webp",
+            width: 724,
+            height: 844,
+            alt: "Panels listing a website’s top pages, traffic sources and visitor countries",
+            caption: "Where visitors come from",
+          },
+        ],
+      },
+      {
+        heading: "Made for client work",
+        list: [
+          {
+            title: "Client reports",
+            text: "Results can be sent as a PDF, Word or Excel file, or opened on a private page without an account.",
+          },
+          {
+            title: "Automatic audits",
+            text: "Active websites are checked again every 7 days.",
+          },
+          {
+            title: "Alerts",
+            text: "A notice appears when a website goes down or a score falls.",
+          },
+        ],
+      },
+    ],
+  },
   travago: {
     lead: "A travel website can look beautiful and still lose the booking. TravaGo is a fictional agency I created to explore how better structure turns visitors into leads.",
     facts: [
