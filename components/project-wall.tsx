@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import {
   useCallback,
   useEffect,
@@ -48,6 +48,10 @@ type Props = {
   onClosing: () => void;
   onClosed: () => void;
 };
+
+/** The dots only need a tiny copy of the image. */
+const thumbnail = (src: string) =>
+  getImageProps({ src, alt: "", width: 256, height: 160 }).props.src;
 
 export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -128,7 +132,7 @@ export function ProjectWall({ start, origin, onClosing, onClosed }: Props) {
     let live = true;
     Promise.all(
       projects.map((p) =>
-        pixelate(p.cover ?? p.image, width / DOT, height / DOT).catch(() => ""),
+        pixelate(thumbnail(p.cover ?? p.image), width / DOT, height / DOT).catch(() => ""),
       ),
     ).then((all) => live && setDots(all));
     return () => {
