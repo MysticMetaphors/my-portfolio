@@ -376,10 +376,16 @@
   }
 }
 
-/* Closed slats are dimmed for dark pages by default; lift them here.
+/* The package recolours every photo and redraws every shadow on each frame of
+   an opening blind, which lags. Fading is cheap, so closed slats dim that way.
    Unlayered so it wins over the package stylesheet. */
 .blinds .bld .bld-img {
-  filter: brightness(calc(0.9 + 0.1 * min(var(--p, 0), 1)));
+  filter: none;
+  opacity: calc(0.88 + 0.12 * min(var(--p, 0), 1));
+  will-change: transform, opacity;
+}
+.blinds .bld .bld-slat {
+  box-shadow: none;
 }
 
 /* The project folder. Drawn on a 1208-unit wide canvas; --u is one unit. */
@@ -610,7 +616,7 @@
     user-select: none;
     outline: none;
     &::backdrop {
-      background: var(--color-paper);
+      background: #0c0d0f;
       animation: wall-fade 0.45s both;
     }
     &[data-closing]::backdrop {
@@ -631,14 +637,12 @@
     left: 0;
     top: 0;
     overflow: hidden;
-    border-radius: 10px;
-    background: #e9eaed;
+    background: #17181b;
     will-change: transform;
     > button:first-child {
       position: absolute;
       inset: 0;
       cursor: inherit;
-      border-radius: inherit;
     }
     &:has(> button:first-child:focus-visible) {
       outline: 3px solid var(--color-accent);
