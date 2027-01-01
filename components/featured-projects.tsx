@@ -13,6 +13,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { cursorFor, projectPath, projects } from "@/lib/content";
+import { play } from "@/lib/sound";
 
 // Blinds draws its own <img>, so hand it the resized files, not the originals.
 const items = projects.map((p) => {
@@ -164,6 +165,7 @@ function useGrab() {
 
 function Cards() {
   const [current, setCurrent] = useState(0);
+  const last = useRef(0);
   const grab = useGrab();
   return (
     <div className="project-cards">
@@ -173,15 +175,23 @@ function Cards() {
         onScroll={(e) => {
           const row = e.currentTarget;
           const end = row.scrollWidth - row.clientWidth;
-          if (end > 0)
-            setCurrent(
-              Math.round((row.scrollLeft / end) * (projects.length - 1)),
-            );
+          if (end <= 0) return;
+          const next = Math.round(
+            (row.scrollLeft / end) * (projects.length - 1),
+          );
+          if (next === last.current) return;
+          last.current = next;
+          setCurrent(next);
+          play("tick", next);
         }}
       >
         {projects.map((p) => (
           <li key={p.name}>
-            <a href={projectPath(p)} data-cursor={cursorFor(p)}>
+            <a
+              href={projectPath(p)}
+              data-cursor={cursorFor(p)}
+              onClick={(e) => e.defaultPrevented || play("go")}
+            >
               <Image
                 src={p.portrait}
                 alt=""
@@ -208,6 +218,11 @@ function Cards() {
 const slatsIn = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>(".bld-slat"));
 
+const openSlat = (root: HTMLElement) =>
+  slatsIn(root).findIndex(
+    (slat) => slat.getAttribute("aria-expanded") === "true",
+  );
+
 function Strip() {
   const root = useRef<HTMLDivElement>(null);
   const last = useRef(0);
@@ -226,6 +241,20 @@ function Strip() {
     slatsIn(root.current!).forEach((slat, i) => {
       slat.dataset.cursor = cursorFor(projects[i]);
     });
+
+    // Blinds doesn't say which slat opened, by mouse or keyboard, so watch.
+    let heard = last.current;
+    const opened = new MutationObserver(() => {
+      const open = openSlat(root.current!);
+      if (open < 0 || open === heard) return;
+      heard = open;
+      play("tick", open);
+    });
+    opened.observe(root.current!, {
+      subtree: true,
+      attributeFilter: ["aria-expanded"],
+    });
+    return () => opened.disconnect();
   }, []);
 
   return (
@@ -233,9 +262,7 @@ function Strip() {
       ref={root}
       className="blinds"
       onPointerLeave={(e) => {
-        const open = slatsIn(e.currentTarget).findIndex(
-          (slat) => slat.getAttribute("aria-expanded") === "true",
-        );
+        const open = openSlat(e.currentTarget);
         if (open >= 0) last.current = open;
         keepOpen();
       }}
@@ -251,7 +278,10 @@ function Strip() {
         textSize={1.4}
         showIndex={false}
         tuning={{ k: 90, c: 17, lean: 0.55, squeeze: 1 }}
-        onActivate={(i) => window.location.assign(projectPath(projects[i]))}
+        onActivate={(i) => {
+          play("go");
+          window.location.assign(projectPath(projects[i]));
+        }}
       />
     </div>
   );

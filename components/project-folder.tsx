@@ -10,6 +10,7 @@ import {
   type CSSProperties,
 } from "react";
 import { projects } from "@/lib/content";
+import { play } from "@/lib/sound";
 import { PRINT_SIZES, ProjectWall } from "./project-wall";
 import { FolderFront } from "./folder-front";
 
@@ -53,6 +54,7 @@ export function ProjectFolder() {
   }, []);
 
   const open = (project: number) => {
+    play("folderOpen");
     setNear(true);
     setEmpty(true);
     setStart(project);
@@ -91,6 +93,9 @@ export function ProjectFolder() {
               }}
               type="button"
               aria-label={`Open the folder at ${p.name}`}
+              onPointerEnter={(e) =>
+                e.pointerType === "mouse" && play("tick", i)
+              }
               onClick={() => open(i)}
               data-cursor="Open folder"
               className="folder-print"

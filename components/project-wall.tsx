@@ -11,6 +11,7 @@ import {
   type CSSProperties,
 } from "react";
 import { cursorFor, projectPath, projects } from "@/lib/content";
+import { play } from "@/lib/sound";
 import { measure, projectAt, WallEngine, type Origin } from "@/lib/wall-engine";
 import { FolderFront } from "./folder-front";
 import { Arrow } from "./icons";
@@ -131,6 +132,7 @@ const WallTile = memo(function WallTile({
             href={projectPath(project)}
             data-no-drag
             data-cursor={cursorFor(project)}
+            onClick={() => play("go")}
             className="cta"
           >
             View project <Arrow />
@@ -172,6 +174,7 @@ export function ProjectWall({
   // Only ever rendered in the browser, so the window is there to measure.
   const [size, setSize] = useState(() => measure(innerWidth, innerHeight));
   const isOpen = start !== null;
+  const closing = useRef(false);
 
   /** Lays the copy of the pocket exactly over the real one. */
   const placePocket = useCallback(() => {
@@ -184,6 +187,7 @@ export function ProjectWall({
   }, [box]);
 
   const zoom = useCallback((index: number) => {
+    play(index < 0 ? "zoomOut" : "zoomIn");
     // Closing removes the focused link, so hand focus back to its tile.
     if (index < 0) {
       dialog.current
@@ -195,6 +199,9 @@ export function ProjectWall({
   }, []);
 
   const close = useCallback(() => {
+    if (closing.current) return;
+    closing.current = true;
+    play("folderClose");
     setSelected(-1);
     placePocket();
     onClosing();
@@ -232,6 +239,7 @@ export function ProjectWall({
   useLayoutEffect(() => {
     if (start === null) return;
     const el = dialog.current!;
+    closing.current = false;
     placePocket();
     if (!el.open) el.showModal();
     const wall = new WallEngine(el, stage.current!, start, {
