@@ -2,11 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import { nav, site } from "@/lib/content";
+import { isSoundOn, play, setSound, subscribeSound } from "@/lib/sound";
+
+const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const sound = useSyncExternalStore(subscribeSound, isSoundOn, () => true);
   const menu = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
@@ -60,19 +70,32 @@ export function Header() {
         <nav
           id="menu"
           aria-label="Main"
-          hidden={!open}
-          className="absolute right-0 top-[88px] w-60 rounded-2xl border border-line bg-white p-2 shadow-[0_18px_40px_-14px_#2a2c3840] max-sm:right-5"
+          data-open={open}
+          className="menu"
         >
-          {nav.map((item) => (
+          {nav.map((item, i) => (
             <a
               key={item.label}
               href={item.href}
               onClick={() => setOpen(false)}
-              className="block rounded-xl px-4 py-3 text-lg hover:bg-paper"
+              style={order(i)}
             >
               {item.label}
             </a>
           ))}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={sound}
+            onClick={() => {
+              setSound(!sound);
+              play("tick", 4);
+            }}
+            style={order(nav.length)}
+          >
+            Sound
+            <i aria-hidden />
+          </button>
         </nav>
       </div>
     </header>
