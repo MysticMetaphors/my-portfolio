@@ -364,6 +364,13 @@
         margin: 0 0 12px;
       }
     }
+    /* Phone photos, in pairs. */
+    &[data-count="8"] {
+      @media (width >= 700px) {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 0;
+      }
+    }
   }
   .case-figure {
     margin-top: clamp(44px, 5vw, 64px);
