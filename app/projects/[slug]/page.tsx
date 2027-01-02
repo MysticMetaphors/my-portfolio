@@ -95,33 +95,34 @@ export default async function ProjectPage({
           </dl>
         </section>
 
-        {study.sections.map((section) => (
-          <section key={section.heading} className="wrap pt-20 sm:pt-28">
-            <div className="case-section">
-              <h2>{section.heading}</h2>
-              <div className="grid gap-5 text-lg leading-[1.55]">
-                {section.text?.map((text) => (
-                  <p key={text}>{text}</p>
-                ))}
-                {section.list && (
-                  <ul className="border-t border-line">
-                    {section.list.map((item) => (
-                      <li key={item.text} className="border-b border-line py-4.5">
-                        {item.title && (
-                          <h3 className="font-semibold">{item.title}</h3>
-                        )}
-                        <p className={item.title ? "text-muted" : undefined}>
-                          {item.text}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+        <div className="wrap mt-20 border-b border-line sm:mt-28">
+          {study.sections.map((section) => (
+            <section key={section.heading} className="case-section">
+              <div className="case-copy">
+                <h2>{section.heading}</h2>
+                <div>
+                  {section.text?.map((text) => (
+                    <p key={text}>{text}</p>
+                  ))}
+                  {section.list && (
+                    <ul
+                      data-count={section.list.length}
+                      data-plain={!section.list[0].title || undefined}
+                    >
+                      {section.list.map((item) => (
+                        <li key={item.text}>
+                          {item.title && <h3>{item.title}</h3>}
+                          <p>{item.text}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
-            </div>
-            <Media section={section} />
-          </section>
-        ))}
+              <Media section={section} />
+            </section>
+          ))}
+        </div>
 
         {study.note && (
           <p className="wrap mt-16 text-muted">{study.note}</p>
