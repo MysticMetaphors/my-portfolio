@@ -417,14 +417,14 @@
     display: grid;
     gap: 44px 24px;
     @media (width >= 640px) {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
     }
     a {
       display: block;
     }
     .case-shot {
       position: relative;
-      aspect-ratio: 3 / 2;
+      aspect-ratio: 15 / 18;
     }
     img {
       object-fit: cover;

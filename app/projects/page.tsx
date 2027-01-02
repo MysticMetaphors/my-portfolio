@@ -20,16 +20,16 @@ export default function ProjectsPage() {
     <div id="top">
       <Header />
       <main>
-        <section className="wrap pt-20 sm:pt-28">
-          <h1 className="display text-[clamp(40px,6.4vw,62px)] leading-[1.09] tracking-[-0.034em]">
+        <section className="wrap pt-10 sm:pt-18">
+          <h1 className="display text-[clamp(40px,6.4vw,42px)] leading-[1.09] tracking-[-0.034em]">
             Projects
           </h1>
-          <p className="mt-6 max-w-[650px] text-lg leading-[1.45] text-muted sm:text-[21px]">
+          <p className="mt-3 max-w-[650px] text-md leading-[1.45] text-muted sm:text-[18px]">
             Websites, SaaS products and a mobile app I’ve designed or built.
           </p>
         </section>
 
-        <div className="wrap mt-14 sm:mt-[clamp(56px,6vw,88px)]">
+        <div className="wrap mt-14 ">
           <ul className="projects-grid">
             {projects.map((project, i) => (
               <li key={project.slug}>
