@@ -19,14 +19,23 @@ export function Footer() {
             ))}
           </ul>
         </div>
-        <div className="sm:text-right">
+        <div className="md:text-right">
           <a className="link text-ink" href={`mailto:${site.email}`}>{site.email}</a>
           <br />
           <a className="link" href={site.phone.href}>{site.phone.label}</a>
-          <ul className="mt-3.5 flex flex-wrap gap-x-6.5 gap-y-2 sm:justify-end">
+          <ul className="-mx-3 mt-1.5 flex flex-wrap md:justify-end">
             {site.socials.map((s) => (
               <li key={s.label}>
-                <a className="link" href={s.href}>{s.label}</a>
+                <a
+                  className="link grid size-11 place-items-center"
+                  href={s.href}
+                  aria-label={s.label}
+                  data-cursor={s.label}
+                >
+                  <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
+                    <path d={s.path} />
+                  </svg>
+                </a>
               </li>
             ))}
           </ul>
