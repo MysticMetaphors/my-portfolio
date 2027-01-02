@@ -159,7 +159,7 @@ export default async function ProjectPage({
 }
 
 function Media({ section }: { section: Section }) {
-  const { shots, video } = section;
+  const { shots, stacked, video } = section;
   return (
     <>
       {video && (
@@ -181,7 +181,7 @@ function Media({ section }: { section: Section }) {
         </figure>
       )}
       {shots && (
-        <div className="case-shots" data-count={shots.length}>
+        <div className="case-shots" data-count={stacked ? 1 : shots.length}>
           {shots.map((shot) => (
             <figure
               key={shot.src}
@@ -196,7 +196,7 @@ function Media({ section }: { section: Section }) {
                 width={shot.width}
                 height={shot.height}
                 sizes={
-                  shots.length > 1
+                  shots.length > 1 && !stacked
                     ? "(max-width: 1248px) 50vw, 590px"
                     : "(max-width: 1248px) 100vw, 1208px"
                 }

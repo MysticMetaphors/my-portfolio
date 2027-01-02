@@ -12,8 +12,9 @@ export type Section = {
   heading: string;
   text?: string[];
   list?: { title?: string; text: string }[];
-  /** Shown under the section. Two sit side by side. */
+  /** Shown under the section. Two sit side by side, unless stacked. */
   shots?: Shot[];
+  stacked?: boolean;
   /** Silent screen recording, with the still shown before it plays. */
   video?: Shot & { poster: string };
 };
@@ -43,6 +44,23 @@ export const caseStudies: Record<string, CaseStudy> = {
         text: [
           "Levi’s words are the reason people visit, so the interface stays out of their way. Clean layouts keep attention on the page being read, while the ways to respond and join in stay close at hand.",
         ],
+        stacked: true,
+        shots: [
+          {
+            src: "/projects/pages/the-draft-home.webp",
+            width: 2400,
+            height: 1600,
+            alt: "The stories section of The Draft’s home page on a laptop",
+            caption: "Home, with Levi’s novels and stories",
+          },
+          {
+            src: "/projects/pages/the-draft-sari-sari.webp",
+            width: 2400,
+            height: 1600,
+            alt: "The Sari-Sari page of The Draft on a laptop, showing three story covers",
+            caption: "Sari-Sari, a collection of novels, poetry and ongoing stories",
+          },
+        ],
       },
       {
         heading: "My role",
@@ -50,14 +68,21 @@ export const caseStudies: Record<string, CaseStudy> = {
           "I handled the project from end to end: all of the UI/UX design and all of the full-stack development.",
           "I built it with Next.js and Supabase, with one aim for both sides of the platform. Publishing should feel effortless for the writer, and reading should feel effortless for everyone else.",
         ],
+        stacked: true,
         shots: [
           {
-            src: "/projects/pages/the-draft-pages.webp",
-            wide: true,
-            width: 1096,
-            height: 518,
-            alt: "The Home, Letters, Gallery, Books and Sari-Sari pages of The Draft side by side",
-            caption: "The Home, Letters, Gallery, Books and Sari-Sari pages",
+            src: "/projects/pages/the-draft-letters.webp",
+            width: 2400,
+            height: 1600,
+            alt: "The Letters page of The Draft on a laptop, with a search bar and cards of readers’ letters",
+            caption: "Letters, where readers leave messages for others",
+          },
+          {
+            src: "/projects/pages/the-draft-gallery.webp",
+            width: 2400,
+            height: 1600,
+            alt: "The Gallery page of The Draft on a laptop, showing Levi’s photos",
+            caption: "Gallery, a page for Levi’s photos",
           },
         ],
       },
