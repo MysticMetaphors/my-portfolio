@@ -29,37 +29,29 @@ export default function ProjectsPage() {
           </p>
         </section>
 
-        <div className="mx-5 mt-14 sm:mx-3 sm:mt-[clamp(56px,6vw,88px)]">
-          <ul className="projects-grid mx-auto max-w-[1600px]">
-            {projects.map((project, i) => {
-              // These two are wide in the grid, so they use the wide image.
-              const ends = i === 0 || i === projects.length - 1;
-              return (
-                <li key={project.slug}>
-                  <a href={projectPath(project)} data-cursor={cursorFor(project)}>
-                    <span className="case-shot">
-                      <Image
-                        src={ends ? project.image : project.portrait}
-                        alt=""
-                        fill
-                        sizes={
-                          ends
-                            ? "(max-width: 1000px) 150vw, 1064px"
-                            : "(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 530px"
-                        }
-                        preload={i === 0}
-                      />
-                    </span>
-                    <span className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 px-1">
-                      <h2 className="mt-0! text-[21px]! leading-[1.3]! font-medium tracking-[-0.022em]!">
-                        {project.shortName ?? project.name}
-                      </h2>
-                      <span className="text-muted">{project.tags}</span>
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
+        <div className="wrap mt-14 sm:mt-[clamp(56px,6vw,88px)]">
+          <ul className="projects-grid">
+            {projects.map((project, i) => (
+              <li key={project.slug}>
+                <a href={projectPath(project)} data-cursor={cursorFor(project)}>
+                  <span className="case-shot">
+                    <Image
+                      src={project.image}
+                      alt=""
+                      fill
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      preload={i === 0}
+                    />
+                  </span>
+                  <span className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4">
+                    <h2 className="mt-0! text-[21px]! leading-[1.3]! font-medium tracking-[-0.022em]!">
+                      {project.shortName ?? project.name}
+                    </h2>
+                    <span className="text-muted">{project.tags}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
 
