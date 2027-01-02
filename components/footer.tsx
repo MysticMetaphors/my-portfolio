@@ -14,7 +14,7 @@ export function Footer() {
           <ul className="mt-3.5 flex flex-wrap gap-x-6.5 gap-y-2">
             {nav.map((item) => (
               <li key={item.label}>
-                <a className="link" href={item.href}>{item.label}</a>
+                <Link className="link" href={item.href}>{item.label}</Link>
               </li>
             ))}
           </ul>

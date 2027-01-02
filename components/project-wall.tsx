@@ -1,6 +1,7 @@
 "use client";
 
 import Image, { getImageProps } from "next/image";
+import Link from "next/link";
 import {
   memo,
   useCallback,
@@ -128,7 +129,7 @@ const WallTile = memo(function WallTile({
           <h3>{project.name}</h3>
           <p>{project.tags}</p>
           <p>{project.summary}</p>
-          <a
+          <Link
             href={projectPath(project)}
             data-no-drag
             data-cursor={cursorFor(project)}
@@ -136,7 +137,7 @@ const WallTile = memo(function WallTile({
             className="cta"
           >
             View project <Arrow />
-          </a>
+          </Link>
         </div>
       )}
       {open && (
@@ -263,6 +264,13 @@ export function ProjectWall({
     // A new pool size means new tiles, so the engine starts again with them.
   }, [start, zoom, placePocket, cols, rows]);
 
+  // Opening a project leaves this page in the background. Shut the dialog, or
+  // it would block the next page and still be open on the way back.
+  useLayoutEffect(() => {
+    const el = dialog.current;
+    return () => el?.close();
+  }, []);
+
   // Hide the page scrollbar without letting the page behind shift.
   useLayoutEffect(() => {
     if (!isOpen) return;
@@ -313,7 +321,10 @@ export function ProjectWall({
         e.preventDefault();
         back();
       }}
-      onClose={() => callbacks.current.onClosed()}
+      onClose={() => {
+        setSelected(-1);
+        callbacks.current.onClosed();
+      }}
       onKeyDown={(e) => {
         // A second Escape in a row would skip onCancel and shut the dialog.
         if (e.key === "Escape") {

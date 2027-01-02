@@ -74,14 +74,14 @@ export function Header() {
           className="menu"
         >
           {nav.map((item, i) => (
-            <a
+            <Link
               key={item.label}
               href={item.href}
               onClick={() => setOpen(false)}
               style={order(i)}
             >
               {item.label}
-            </a>
+            </Link>
           ))}
           <button
             type="button"

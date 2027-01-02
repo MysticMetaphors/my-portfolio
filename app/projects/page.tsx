@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Invite } from "@/components/invite";
+import { Main } from "@/components/main";
 import { cursorFor, projectPath, projects, site } from "@/lib/content";
 
 const title = `Projects | ${site.name}`;
@@ -17,9 +19,9 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div id="top">
+    <>
       <Header />
-      <main>
+      <Main>
         <section className="wrap pt-10 sm:pt-18">
           <h1 className="display text-[clamp(40px,6.4vw,42px)] leading-[1.09] tracking-[-0.034em]">
             Projects
@@ -33,7 +35,7 @@ export default function ProjectsPage() {
           <ul className="projects-grid">
             {projects.map((project, i) => (
               <li key={project.slug}>
-                <a href={projectPath(project)} data-cursor={cursorFor(project)}>
+                <Link href={projectPath(project)} data-cursor={cursorFor(project)}>
                   <span className="case-shot">
                     <Image
                       src={project.image}
@@ -49,15 +51,15 @@ export default function ProjectsPage() {
                     </h2>
                     <span className="text-muted">{project.tags}</span>
                   </span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
         </div>
 
         <Invite />
-      </main>
+      </Main>
       <Footer />
-    </div>
+    </>
   );
 }

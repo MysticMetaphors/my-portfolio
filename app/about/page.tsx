@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Arrow } from "@/components/icons";
 import { Invite } from "@/components/invite";
+import { Main } from "@/components/main";
+import { Video } from "@/components/video";
 import { about } from "@/lib/about";
 import { cursorFor, projectPath, projects, site } from "@/lib/content";
 import { stack } from "@/lib/stack";
@@ -19,7 +22,8 @@ export const metadata: Metadata = {
     siteName: site.name,
     type: "profile",
     images: {
-      url: "/opengraph-image.jpg",
+      // Raise the number when the image changes, so other sites fetch it again.
+      url: "/opengraph-image.jpg?v=2",
       width: 2400,
       height: 1260,
       alt: "Von Bryan, developer and designer based in the Philippines",
@@ -33,9 +37,9 @@ export default function AboutPage() {
   );
 
   return (
-    <div id="top">
+    <>
       <Header />
-      <main>
+      <Main>
         <section className="wrap about-hero pt-20 sm:pt-28">
           <div>
             <p className="label">About</p>
@@ -88,7 +92,7 @@ export default function AboutPage() {
           <ul className="mt-12 grid gap-x-7 gap-y-12 sm:grid-cols-2">
             {proud.map((project) => (
               <li key={project.slug}>
-                <a
+                <Link
                   href={projectPath(project)}
                   data-cursor={cursorFor(project)}
                   className="about-project"
@@ -112,7 +116,7 @@ export default function AboutPage() {
                   <p className="mt-1 max-w-[520px] text-muted">
                     {project.summary}
                   </p>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -140,7 +144,7 @@ export default function AboutPage() {
           <ul className="mt-12 grid gap-x-7 gap-y-10 sm:grid-cols-2">
             {about.vlogs.map((vlog) => (
               <li key={vlog.src}>
-                <video
+                <Video
                   className="case-shot"
                   src={vlog.src}
                   poster={vlog.poster}
@@ -177,8 +181,8 @@ export default function AboutPage() {
         </section>
 
         <Invite />
-      </main>
+      </Main>
       <Footer />
-    </div>
+    </>
   );
 }
