@@ -18,7 +18,12 @@ export const metadata: Metadata = {
     description: about.intro,
     siteName: site.name,
     type: "profile",
-    images: "/opengraph-image.png",
+    images: {
+      url: "/opengraph-image.jpg",
+      width: 2400,
+      height: 1260,
+      alt: "Von Bryan, developer and designer based in the Philippines",
+    },
   },
 };
 
