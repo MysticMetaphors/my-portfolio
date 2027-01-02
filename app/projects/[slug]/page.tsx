@@ -6,8 +6,10 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Arrow } from "@/components/icons";
 import { Invite } from "@/components/invite";
+import { Main } from "@/components/main";
+import { Video } from "@/components/video";
 import { caseStudies, type Section } from "@/lib/case-studies";
-import { cursorFor, PROJECT_IMAGE, projectPath, projects, site } from "@/lib/content";
+import { PROJECT_IMAGE, projects, site } from "@/lib/content";
 
 export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }));
@@ -37,16 +39,14 @@ export default async function ProjectPage({
   params,
 }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
-  const index = projects.findIndex((p) => p.slug === slug);
-  const project = projects[index];
+  const project = projects.find((p) => p.slug === slug);
   const study = caseStudies[slug];
   if (!project || !study) notFound();
-  const next = projects[(index + 1) % projects.length];
 
   return (
-    <div id="top">
+    <>
       <Header />
-      <main>
+      <Main>
         <section className="wrap pt-20 sm:pt-28">
           <Link href="/projects" className="label link">
             Projects
@@ -128,33 +128,10 @@ export default async function ProjectPage({
           <p className="wrap mt-16 text-muted">{study.note}</p>
         )}
 
-        <section aria-label="Next project" className="wrap section">
-          <a
-            href={projectPath(next)}
-            data-cursor={cursorFor(next)}
-            className="case-next"
-          >
-            <span>
-              <span className="label">Next project</span>
-              <span className="display mt-3 flex items-center gap-4 text-[clamp(30px,4.4vw,44px)] leading-[1.15]">
-                {next.name} <Arrow className="size-6 shrink-0" />
-              </span>
-            </span>
-            <span className="case-shot">
-              <Image
-                src={next.image}
-                alt=""
-                fill
-                sizes="(max-width: 700px) 100vw, 600px"
-              />
-            </span>
-          </a>
-        </section>
-
         <Invite />
-      </main>
+      </Main>
       <Footer />
-    </div>
+    </>
   );
 }
 
@@ -164,7 +141,7 @@ function Media({ section }: { section: Section }) {
     <>
       {video && (
         <figure className="case-figure">
-          <video
+          <Video
             className="case-shot"
             src={video.src}
             poster={video.poster}

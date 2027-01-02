@@ -3,6 +3,8 @@
 import { Blinds } from "feral-blinds";
 import "feral-blinds/blinds.css";
 import Image, { getImageProps } from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   type DragEvent,
   type MouseEvent,
@@ -187,7 +189,7 @@ function Cards() {
       >
         {projects.map((p) => (
           <li key={p.name}>
-            <a
+            <Link
               href={projectPath(p)}
               data-cursor={cursorFor(p)}
               onClick={(e) => e.defaultPrevented || play("go")}
@@ -202,7 +204,7 @@ function Cards() {
                 <b>{p.shortName ?? p.name}</b>
                 <span>{p.tags}</span>
               </span>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
@@ -224,6 +226,7 @@ const openSlat = (root: HTMLElement) =>
   );
 
 function Strip() {
+  const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
   const last = useRef(0);
 
@@ -242,6 +245,10 @@ function Strip() {
       slat.dataset.cursor = cursorFor(projects[i]);
     });
 
+    // Load the open project's page early, as a Link would.
+    const prefetch = (i: number) => router.prefetch(projectPath(projects[i]));
+    prefetch(last.current);
+
     // Blinds doesn't say which slat opened, by mouse or keyboard, so watch.
     let heard = last.current;
     const opened = new MutationObserver(() => {
@@ -249,13 +256,14 @@ function Strip() {
       if (open < 0 || open === heard) return;
       heard = open;
       play("tick", open);
+      prefetch(open);
     });
     opened.observe(root.current!, {
       subtree: true,
       attributeFilter: ["aria-expanded"],
     });
     return () => opened.disconnect();
-  }, []);
+  }, [router]);
 
   return (
     <div
@@ -280,7 +288,7 @@ function Strip() {
         tuning={{ k: 90, c: 17, lean: 0.55, squeeze: 1 }}
         onActivate={(i) => {
           play("go");
-          window.location.assign(projectPath(projects[i]));
+          router.push(projectPath(projects[i]));
         }}
       />
     </div>

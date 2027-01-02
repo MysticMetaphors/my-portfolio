@@ -391,28 +391,6 @@
       color: var(--color-muted);
     }
   }
-  .case-next {
-    display: grid;
-    align-items: center;
-    gap: 24px;
-    @media (width >= 700px) {
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-    }
-    .case-shot {
-      position: relative;
-      aspect-ratio: 16 / 9;
-    }
-    img {
-      height: 100%;
-      object-fit: cover;
-      transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    &:hover img {
-      scale: 1.03;
-    }
-  }
-
   .projects-grid {
     display: grid;
     gap: 44px 24px;
@@ -1014,6 +992,31 @@
   }
 }
 
+/* Going from page to page. See components/main.tsx. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page) {
+  animation: 0.14s ease-out both page-out;
+}
+::view-transition-new(.page) {
+  animation: 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both page-in;
+}
+::view-transition-group(.page) {
+  animation: none;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1025,5 +1028,10 @@
     transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

@@ -4,15 +4,16 @@ import { FeaturedProjects } from "@/components/featured-projects";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Arrow } from "@/components/icons";
+import { Main } from "@/components/main";
 import { ProjectFolder } from "@/components/project-folder";
 import { services, site, testimonial } from "@/lib/content";
 import { stack } from "@/lib/stack";
 
 export default function Home() {
   return (
-    <div id="top">
+    <>
       <Header />
-      <main>
+      <Main>
         <section className="wrap pt-20 sm:pt-28">
           <h1 className="display text-[clamp(40px,6.4vw,62px)] leading-[1.09] tracking-[-0.034em]">
             I <span className="text-accent">design &amp; build systems</span>
@@ -109,9 +110,9 @@ export default function Home() {
           </div>
           <ContactForm />
         </section>
-      </main>
+      </Main>
 
       <Footer />
-    </div>
+    </>
   );
 }
