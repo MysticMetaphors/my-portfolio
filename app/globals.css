@@ -373,6 +373,46 @@
     }
   }
 
+  /* Tall covers. On three columns the first and last take two, so seven
+     projects fill three rows: a 3:2 image is as tall as the 3:4 beside it. */
+  .projects-grid {
+    display: grid;
+    gap: 44px 12px;
+    @media (width >= 640px) {
+      grid-template-columns: repeat(2, 1fr);
+      > :first-child {
+        grid-column: span 2;
+        --shot: 3 / 2;
+      }
+    }
+    @media (width >= 1000px) {
+      grid-template-columns: repeat(3, 1fr);
+      > :last-child {
+        grid-column: span 2;
+      }
+      > :is(:first-child, :last-child) {
+        --shot: auto;
+      }
+    }
+    a {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .case-shot {
+      position: relative;
+      flex: 1 0 auto;
+      aspect-ratio: var(--shot, 3 / 4);
+    }
+    img {
+      object-fit: cover;
+      transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    a:hover img {
+      scale: 1.03;
+    }
+  }
+
   .about-hero {
     display: grid;
     align-items: center;

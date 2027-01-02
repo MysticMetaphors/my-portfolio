@@ -48,7 +48,7 @@ export default async function ProjectPage({
       <Header />
       <main>
         <section className="wrap pt-20 sm:pt-28">
-          <Link href="/#projects" className="label link">
+          <Link href="/projects" className="label link">
             Projects
           </Link>
           <h1 className="display mt-3 text-[clamp(40px,6.4vw,62px)] leading-[1.09] tracking-[-0.034em]">
